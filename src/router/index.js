@@ -82,19 +82,32 @@ const routes = [
     },
   },
   {
+    path: '/oncology-reference',
+    component: () => import('@/pages/oncology-reference/manuscript.vue'),
+  },
+  {
+    path: '/oncology-reference-1',
+    component: () => import('@/pages/oncology-reference/manuscript-1.vue'),
+  },
+  {
+    path: '/oncology-reference-2',
+    component: () => import('@/pages/oncology-reference/manuscript-2.vue'),
+  },
+  {
+    path: '/oncology-reference-3',
+    component: () => import('@/pages/oncology-reference/manuscript-3.vue'),
+  },
+
+  {
     path: '/oncology-reference/nominations',
     component: () => import('@/pages/oncology-reference/nominations.vue'),
-    // meta: {
-    //   breadcrumbs: () => [
-    //     { title: 'Oncology Reference', to: '/oncology-reference' },
-    //     { title: 'Nominations' },
-    //   ],
-    // },
+    meta: {
+      breadcrumbs: () => [
+        { title: 'Oncology Reference', to: '/oncology-reference' },
+        { title: 'Nominations' },
+      ],
+    },
   },
-  // {
-  //   path: '/oncology-reference',
-  //   component: () => import('@/pages/oncology-reference/manuscript.vue'),
-  // },
 
   // ─── Submissions layout ───────────────────────────────────────────────────
   {

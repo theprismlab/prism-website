@@ -1,9 +1,7 @@
 <template>
   <page>
-    <manuscript-header />
-    <!-- <page-section width="narrow">
-      <manuscript-stat-cards class="mb-0" />
-    </page-section> -->
+    <manuscript-header-hero />
+
     <!-- -------------------------------------------------------
       SECTION 
       ------------------------------------------------------- -->
@@ -123,7 +121,6 @@
   import ManuscriptHeader from './manuscript/ManuscriptHeader.vue';
   import ManuscriptVignettes from './manuscript/ManuscriptVignettes.vue';
   import AgentParallelSets from './manuscript/AgentParallelSets.vue';
-  import SectionOverline from '@/components/SectionOverline.vue';
 
   export default {
     name: 'OncologyReferenceManuscript',
