@@ -52,61 +52,6 @@
         </app-container>
       </section>
 
-      <section v-if="showParallelSets" id="dataset">
-        <app-container narrow>
-          <section-overline gradient>About the dataset</section-overline>
-          <prism-section-title gradient>A Benchmark for Oncology Therapeutics</prism-section-title>
-        </app-container>
-        <app-container>
-          <agent-parallel-sets />
-        </app-container>
-      </section>
-
-      <section v-if="showAssayWorkflow" id="technology">
-        <app-container narrow>
-          <section-overline gradient>The Underlying Technology</section-overline>
-          <prism-section-title gradient
-            >The PRISM Platform — Multiplexed Cancer Drug Screening at Scale</prism-section-title
-          >
-          <p class="prism-text-body-large">
-            OncRef is built on PRISM (Profiling Relative Inhibition Simultaneously in Mixtures), a
-            high-throughput multiplexed viability screening platform developed at the Broad
-            Institute. PRISM introduces unique 24-nucleotide DNA barcodes into cancer cell lines,
-            enabling hundreds of cell lines to be screened simultaneously in a single well —
-            dramatically reducing cost and increasing throughput compared to traditional approaches.
-          </p>
-        </app-container>
-        <app-container>
-          <assay-workflow />
-        </app-container>
-      </section>
-
-      <section v-if="showManuscriptVignettes" id="vignettes">
-        <app-container narrow>
-          <section-overline gradient>Data Vignettes</section-overline>
-          <prism-section-title>Key findings from the paper</prism-section-title>
-          <p class="prism-text-body-large">
-            OncRef goes beyond cataloging drug sensitivity. By correlating each compound's cell-line
-            response profile with genome-wide CRISPR dependencies, the framework identifies
-            on-target engagement, unexpected polypharmacology, and shared off-target liabilities.
-          </p>
-        </app-container>
-        <app-container>
-          <manuscript-vignettes />
-        </app-container>
-      </section>
-
-      <section v-if="showAtAGlance" id="at-a-glance">
-        <app-container narrow>
-          <section-overline gradient>Overview</section-overline>
-          <prism-section-title>At-a-glance</prism-section-title>
-          <p class="prism-text-body-large">[TEXT]</p>
-        </app-container>
-        <app-container>
-          <manuscript-story-cards />
-        </app-container>
-      </section>
-
       <section id="explorer">
         <app-container narrow>
           <h2 class="prism-text-headline-medium text-center">Explore the OncRef similarity map</h2>
@@ -140,14 +85,10 @@
 
 <script>
   import AgentExplorerSide from './manuscript/AgentExplorerSide.vue';
-  import AssayWorkflow from './manuscript/AssayWorkflow.vue';
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
-  import ManuscriptStoryCards from './manuscript/ManuscriptStoryCards.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
   // import ManuscriptHeader from './manuscript/ManuscriptHeader.vue';
-  import ManuscriptVignettes from './manuscript/ManuscriptVignettes.vue';
-  import AgentParallelSets from './manuscript/AgentParallelSets.vue';
 
   export default {
     name: 'OncologyReferenceManuscript',
@@ -156,19 +97,7 @@
       ManuscriptFigures,
       ManuscriptFigureCarousel,
       // ManuscriptHeader,
-      AssayWorkflow,
-      ManuscriptStoryCards,
       ManuscriptStatCards,
-      ManuscriptVignettes,
-      AgentParallelSets,
-    },
-    data() {
-      return {
-        showAtAGlance: false,
-        showManuscriptVignettes: false,
-        showAssayWorkflow: false,
-        showParallelSets: false,
-      };
     },
   };
 </script>

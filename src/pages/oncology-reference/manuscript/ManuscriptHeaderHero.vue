@@ -148,8 +148,8 @@
     background:
       linear-gradient(
           100deg,
-          rgba(32, 44, 110, 0.3) 0%,
-          rgba(2, 5, 12, 0.86) 35%,
+          rgba(32, 44, 110, 0.03) 0%,
+          rgb(0, 0, 0, 0.6) 10%,
           rgba(32, 44, 110, 0.3) 85% /* rgba(48, 56, 130, 0.12) 100% */
         )
         center / cover no-repeat,
@@ -289,6 +289,21 @@
 
   /* xs */
   @media (max-width: 600px) {
+    .page-header.manuscript-header {
+      /* Two layers: a dark blue scrim on top, heaviest on the left where the text
+       sits and fading out to the right so the visual still reads, then the
+       banner itself. The scrim runs from deep navy through indigo so the header
+       picks up the site's blues instead of reading as flat black. Lower the
+       alphas to let more of the image through. */
+      background:
+        linear-gradient(
+            100deg,
+            rgba(8, 11, 28, 0.8) 30%,
+            rgba(18, 24, 61, 0.6) 85% /* rgba(48, 56, 130, 0.12) 100% */
+          )
+          center / cover no-repeat,
+        #0b1430 url('/images/oncref_manuscript/oncref-hero-banner.png') center 30% / cover no-repeat;
+    }
     /* On phones the banner is zoomed past `cover` and pinned to its right
        edge, so the crop lands on the denser cluster of molecules instead of
        the sparse centre. Each value pairs with a layer in the shorthand above:
@@ -297,10 +312,8 @@
     .page-header.manuscript-header {
       background-size:
         cover,
-        auto 250%;
-      background-position:
-        center,
-        left 36%;
+        auto 120%;
+      background-position: top right;
     }
     .manuscript-header :deep(h1) {
       max-width: none;
