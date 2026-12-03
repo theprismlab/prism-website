@@ -94,7 +94,7 @@
         append-icon="mdi-database-arrow-right-outline"
         style="text-transform: none"
       >
-        Request data access
+        Access data on DepMap
       </v-btn>
     </div>
   </page-header>
