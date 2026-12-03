@@ -92,8 +92,8 @@
         :headers="headers"
         :items="tableAgents"
         :search="search"
-        :items-per-page="10"
-        :items-per-page-options="[10, 25, 50, 100, { value: -1, title: 'All' }]"
+        :items-per-page="5"
+        :items-per-page-options="[5, 10, 25, 50, 100, { value: -1, title: 'All' }]"
         :sort-by="[{ key: config.sortBy, order: 'asc' }]"
         density="compact"
         hover
@@ -448,7 +448,7 @@
     color: rgba(0, 0, 0, 0.6) !important;
     background: rgba(0, 0, 0, 0.015);
     white-space: nowrap;
-    height: 44px !important;
+    height: 36px !important;
   }
 
   .agent-explorer__table :deep(thead tr) {
@@ -456,10 +456,11 @@
   }
 
   .agent-explorer__table :deep(.v-data-table__td) {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
     color: rgba(0, 0, 0, 0.82);
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
     vertical-align: middle;
     border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
   }
