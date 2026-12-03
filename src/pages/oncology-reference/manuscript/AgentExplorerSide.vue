@@ -1,5 +1,5 @@
 <template>
-  <div class="agent-explorer">
+  <div class="agent-explorer" :class="{ 'agent-explorer--compact': compact }">
     <p v-if="error" class="text-error">{{ error }}</p>
     <p v-else-if="!loaded" class="prism-text-body-large text-medium-emphasis">Loading data…</p>
 
@@ -7,31 +7,51 @@
       <!-- Filters sidebar on the left, the UMAP on the right; the table below spans both -->
       <div class="agent-explorer__body">
         <aside class="agent-explorer__toolbar">
-          <!-- Multiselect filters: one chip, then a count of the rest -->
-          <v-autocomplete
-            v-for="field in filterFields"
-            :key="field.key"
-            v-model="activeFilters[field.key]"
-            :items="filterOptions[field.key]"
-            :label="field.label"
-            multiple
-            chips
-            closable-chips
-            clearable
-            hide-details
-            density="compact"
-            variant="outlined"
-            bg-color="white"
-            class="agent-explorer__filter"
-            @update:menu="(open) => open && freezeFilterOrder(field.key)"
+          <!-- Compact layout only: the multiselect filters fold away behind this -->
+          <v-btn
+            v-if="compact"
+            variant="tonal"
+            size="small"
+            prepend-icon="mdi-filter-variant"
+            :append-icon="filtersOpen ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+            :aria-expanded="filtersOpen"
+            aria-controls="agent-explorer-filters"
+            class="agent-explorer__filters-toggle"
+            @click="filtersOpen = !filtersOpen"
           >
-            <template #chip="{ props, item, index }">
-              <v-chip v-if="index === 0" v-bind="props" :text="item.value" size="small" />
-              <span v-else-if="index === 1" class="agent-explorer__more">
-                (+{{ activeFilters[field.key].length - 1 }} more)
-              </span>
-            </template>
-          </v-autocomplete>
+            Filters<template v-if="activeFilterCount"> ({{ activeFilterCount }})</template>
+          </v-btn>
+          <div
+            v-show="!compact || filtersOpen"
+            id="agent-explorer-filters"
+            class="agent-explorer__filters"
+          >
+            <!-- Multiselect filters: one chip, then a count of the rest -->
+            <v-autocomplete
+              v-for="field in filterFields"
+              :key="field.key"
+              v-model="activeFilters[field.key]"
+              :items="filterOptions[field.key]"
+              :label="field.label"
+              multiple
+              chips
+              closable-chips
+              clearable
+              hide-details
+              density="compact"
+              variant="outlined"
+              bg-color="white"
+              class="agent-explorer__filter"
+              @update:menu="(open) => open && freezeFilterOrder(field.key)"
+            >
+              <template #chip="{ props, item, index }">
+                <v-chip v-if="index === 0" v-bind="props" :text="item.value" size="small" />
+                <span v-else-if="index === 1" class="agent-explorer__more">
+                  (+{{ activeFilters[field.key].length - 1 }} more)
+                </span>
+              </template>
+            </v-autocomplete>
+          </div>
           <!-- Pick one agent to select, same as clicking its point or row -->
           <v-autocomplete
             v-model="selectedName"
@@ -57,31 +77,33 @@
             class="agent-explorer__filter"
           />
 
-          <div class="agent-explorer__status">
-            <v-btn
-              v-if="activeFilterCount"
-              variant="text"
-              size="small"
-              color="primary"
-              prepend-icon="mdi-filter-remove-outline"
-              class="agent-explorer__clear"
-              @click="clearFilters"
-            >
-              Clear filters
-            </v-btn>
-            <span class="agent-explorer__count">
-              Showing <strong>{{ filteredAgents.length }}</strong> of {{ agents.length }}
-              {{ config.unit }}
-            </span>
+          <div class="agent-explorer__footer">
+            <div class="agent-explorer__status">
+              <v-btn
+                v-if="activeFilterCount"
+                variant="text"
+                size="small"
+                color="primary"
+                prepend-icon="mdi-filter-remove-outline"
+                class="agent-explorer__clear"
+                @click="clearFilters"
+              >
+                Clear filters
+              </v-btn>
+              <span class="agent-explorer__count">
+                Showing <strong>{{ filteredAgents.length }}</strong> of {{ agents.length }}
+                {{ config.unit }}
+              </span>
+            </div>
+            <!-- Toggles the UMAP's CRISPR gene layer; the plot's own checkbox is hidden -->
+            <v-checkbox
+              v-model="showGenes"
+              label="Show genes"
+              density="compact"
+              hide-details
+              class="agent-explorer__genes"
+            />
           </div>
-          <!-- Toggles the UMAP's CRISPR gene layer; the plot's own checkbox is hidden -->
-          <v-checkbox
-            v-model="showGenes"
-            label="Show genes"
-            density="compact"
-            hide-details
-            class="agent-explorer__genes"
-          />
         </aside>
 
         <agent-explorer-umap
@@ -94,7 +116,8 @@
           :hovered="hoveredName"
           :show-genes="showGenes"
           :show-count="false"
-          legend="right"
+          :height="compact ? 340 : undefined"
+          :legend="compact ? 'bottom' : 'right'"
           class="agent-explorer__plot"
         />
       </div>
@@ -176,6 +199,8 @@
         search: '',
         // Whether the UMAP draws its CRISPR gene layer (the sidebar checkbox)
         showGenes: true,
+        // Compact layout only: whether the multiselect filters are unfolded
+        filtersOpen: false,
         // CompoundName of the agent selected in the plot or table, or null.
         // One at a time; it is ringed in the plot and pinned atop the table.
         selectedName: null,
@@ -194,6 +219,12 @@
       };
     },
     computed: {
+      // Below Vuetify's `md` breakpoint (960px): the sidebar stacks above the
+      // plot with its filters folded away, the legends drop below a shorter
+      // plot, and the table scrolls sideways
+      compact() {
+        return this.$vuetify.display.smAndDown;
+      },
       loaded() {
         return this.agents !== null;
       },
@@ -386,6 +417,14 @@
     border-right: 1px solid rgba(0, 0, 0, 0.08);
   }
 
+  /* The multiselect filters, spaced like the rest of the toolbar */
+  .agent-explorer__filters {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 12px;
+  }
+
   .agent-explorer__filter {
     flex: 0 0 auto;
     width: 100%;
@@ -396,17 +435,19 @@
     margin-left: -8px;
   }
 
-  /* Stack the sidebar above the plot on narrow screens */
-  @media (max-width: 900px) {
-    .agent-explorer__body {
-      flex-direction: column;
-    }
+  /* Compact: stack the sidebar above the plot */
+  .agent-explorer--compact .agent-explorer__body {
+    flex-direction: column;
+  }
 
-    .agent-explorer__toolbar {
-      flex-basis: auto;
-      border-right: 0;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    }
+  .agent-explorer--compact .agent-explorer__toolbar {
+    flex-basis: auto;
+    border-right: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .agent-explorer__filters-toggle {
+    align-self: flex-start;
   }
 
   /* "(+N more)" after a filter's first chip */
@@ -418,14 +459,35 @@
   }
 
   /* Count and "Clear filters" at the foot of the sidebar, above the gene toggle */
+  .agent-explorer__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+  }
+
   .agent-explorer__status {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
-    margin-top: auto;
     padding-top: 8px;
     /* border-top: 1px solid rgba(0, 0, 0, 0.08); */
+  }
+
+  /* Compact: the count and the gene toggle share one row */
+  .agent-explorer--compact .agent-explorer__footer {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+
+  .agent-explorer--compact .agent-explorer__status {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding-top: 0;
   }
 
   .agent-explorer__genes {
@@ -493,6 +555,37 @@
 
   .agent-explorer__table :deep(tbody tr:last-child > td) {
     border-bottom: 0 !important;
+  }
+
+  /* Compact: keep the columns readable and scroll the table sideways instead,
+     with the agent name pinned at the left. The pinned cells need an opaque
+     background, so the row tints are layered over white. `!important` beats
+     the `position: relative` Vuetify sets on hoverable cells. */
+  .agent-explorer--compact .agent-explorer__table :deep(table) {
+    min-width: 720px;
+  }
+
+  .agent-explorer--compact .agent-explorer__table :deep(th:first-child),
+  .agent-explorer--compact .agent-explorer__table :deep(td:first-child) {
+    position: sticky !important;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+  }
+
+  .agent-explorer--compact .agent-explorer__table :deep(th:first-child) {
+    background: linear-gradient(rgba(0, 0, 0, 0.015), rgba(0, 0, 0, 0.015)), #fff;
+  }
+
+  .agent-explorer--compact .agent-explorer__table :deep(tbody tr:nth-child(even) > td:first-child) {
+    background: linear-gradient(rgba(0, 0, 0, 0.012), rgba(0, 0, 0, 0.012)), #fff;
+  }
+
+  .agent-explorer--compact
+    .agent-explorer__table
+    :deep(.agent-explorer__row--selected > td:first-child) {
+    background:
+      linear-gradient(rgba(var(--v-theme-primary), 0.08), rgba(var(--v-theme-primary), 0.08)), #fff !important;
   }
 
   /* ── Row selection ───────────────────────────────────────────────── */
