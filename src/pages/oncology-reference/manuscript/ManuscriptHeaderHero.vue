@@ -1,18 +1,6 @@
 <template>
-  <!-- Publication block over the OncRef banner image: paper title, authors
-       (+ affiliations on expand), a compact citation line, and the paper/data
-       actions. The banner is dark, so the header uses light ink throughout.
-       Publication details come from MANUSCRIPT in content.js. -->
   <page-header background="multi-focal-cool" narrow class="manuscript-header">
-    <!-- <template #overline>
-      <accent-overline scheme="blue" icon="mdi-file-document-outline">
-        Oncology Reference · Manuscript
-      </accent-overline>
-    </template> -->
     <template #title>{{ manuscript.title }}</template>
-
-    <!-- Author list: each name followed by its affiliation marks as superscript.
-         Collapsed, only the first few authors show; expanded, all of them do. -->
     <p id="manuscript-authors" class="prism-text-body-large manuscript-header__authors mb-0">
       <template v-for="(author, i) in authorsShown" :key="author.name">
         <template v-if="!isTruncated && i === authorsShown.length - 1">and </template>
@@ -24,9 +12,6 @@
       <template v-if="isTruncated">, et al.</template>
     </p>
 
-    <!-- Affiliations and notes keyed by the superscript marks above, collapsed
-         by default so the header stays short. The same toggle reveals the full
-         author list, and sits below whatever it expanded. -->
     <div class="manuscript-header__affiliations">
       <v-expand-transition>
         <ul
@@ -47,19 +32,13 @@
         aria-controls="manuscript-authors manuscript-affiliations"
         @click="expanded = !expanded"
       >
-        <!-- <span class="manuscript-header__toggle-label">{{
-          expanded ? 'Show less' : `Show all ${manuscript.authors.length} authors & affiliations`
-        }}</span> -->
         <span class="manuscript-header__toggle-label">{{
           expanded ? 'Show less' : `Show all authors & affiliations`
         }}</span>
         <v-icon :icon="expanded ? 'mdi-chevron-up' : 'mdi-chevron-down'" size="small" />
       </button>
     </div>
-
-    <!-- Citation as one quiet line, the way a journal prints it. Each item
-         renders only once its value is filled in. -->
-    <p v-if="hasMeta" class="manuscript-header__citation prism-text-body-medium">
+    <p class="manuscript-header__citation prism-text-body-medium">
       <span v-if="manuscript.journal" class="manuscript-header__journal">{{
         manuscript.journal
       }}</span>
@@ -69,7 +48,6 @@
       </span>
     </p>
 
-    <!-- The paper link is the primary action; data access is secondary (outlined). -->
     <div v-if="manuscript.pdfUrl || manuscript.dataAccess" class="manuscript-header__actions">
       <v-btn
         v-if="manuscript.pdfUrl"
@@ -122,11 +100,6 @@
           ? this.manuscript.authors.slice(0, this.authorPreviewCount)
           : this.manuscript.authors;
       },
-      // Citation line shows only when at least one detail is filled in
-      hasMeta() {
-        const { journal, date, doi } = this.manuscript;
-        return Boolean(journal || date || doi);
-      },
       doiUrl() {
         return this.manuscript.doi ? `https://doi.org/${this.manuscript.doi}` : '';
       },
@@ -135,31 +108,21 @@
 </script>
 
 <style scoped>
-  /* Banner image over a matching dark fallback. The two-class selector
-     outranks PageSection's own background variant, which is kept only so the
-     header retains the full bottom padding of a filled section. */
   .page-header.manuscript-header {
     --hero-ink: 255, 255, 255;
-    /* Two layers: a dark blue scrim on top, heaviest on the left where the text
-       sits and fading out to the right so the visual still reads, then the
-       banner itself. The scrim runs from deep navy through indigo so the header
-       picks up the site's blues instead of reading as flat black. Lower the
-       alphas to let more of the image through. */
     background:
-      linear-gradient(
+      /* linear-gradient(
           100deg,
-          rgba(32, 44, 110, 0.03) 0%,
-          rgb(0, 0, 0, 0.6) 10%,
-          rgba(32, 44, 110, 0.3) 85% /* rgba(48, 56, 130, 0.12) 100% */
-        )
-        center / cover no-repeat,
+          rgba(35, 56, 176, 0.01) 0%,
+          rgba(32, 28, 114, 0.3) 40%,
+          rgba(32, 44, 110, 0.01) 100%
+        ) */
+      center / cover no-repeat,
       #0b1430 url('/images/oncref_manuscript/oncref-hero-banner.png') center 30% / cover no-repeat;
     color: rgb(var(--hero-ink));
-    /* min-height: 80vh; */
-    /* Soft shadow lifts the type off the brighter molecules behind it */
     text-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.8),
-      0 2px 12px rgba(0, 0, 0, 0.45);
+      0 1px 2px rgba(0, 0, 0, 0.4),
+      0 2px 12px rgba(0, 0, 0, 0.4);
   }
   .manuscript-header :deep(h1) {
     max-width: 22ch;
@@ -290,35 +253,15 @@
   /* xs */
   @media (max-width: 600px) {
     .page-header.manuscript-header {
-      /* Two layers: a dark blue scrim on top, heaviest on the left where the text
-       sits and fading out to the right so the visual still reads, then the
-       banner itself. The scrim runs from deep navy through indigo so the header
-       picks up the site's blues instead of reading as flat black. Lower the
-       alphas to let more of the image through. */
       background:
-        linear-gradient(
-            100deg,
-            rgba(8, 11, 28, 0.8) 30%,
-            rgba(18, 24, 61, 0.6) 85% /* rgba(48, 56, 130, 0.12) 100% */
-          )
-          center / cover no-repeat,
-        #0b1430 url('/images/oncref_manuscript/oncref-hero-banner.png') center 30% / cover no-repeat;
-    }
-    /* On phones the banner is zoomed past `cover` and pinned to its right
-       edge, so the crop lands on the denser cluster of molecules instead of
-       the sparse centre. Each value pairs with a layer in the shorthand above:
-       the scrim first, the image second. Raise the 150% to zoom in further;
-       the second value keeps the 30% vertical offset tuned on desktop. */
-    .page-header.manuscript-header {
-      background-size:
-        cover,
-        auto 120%;
-      background-position: top right;
+        center / cover no-repeat,
+        #0b1430 url('/images/oncref_manuscript/oncref-hero-banner.png') center / cover no-repeat;
+
+      background-position: center left;
     }
     .manuscript-header :deep(h1) {
       max-width: none;
     }
-    /* Citation items stack on phones; drop the dot separators */
     .manuscript-header__citation {
       flex-direction: column;
       gap: 2px;

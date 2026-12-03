@@ -1,41 +1,16 @@
 <template>
-  <div class="agent-explorer">
+  <div class="agent-explorer" :class="{ 'agent-explorer--compact': compact }">
     <p v-if="error" class="text-error">{{ error }}</p>
     <p v-else-if="!loaded" class="prism-text-body-large text-medium-emphasis">Loading data…</p>
 
     <div v-else class="agent-explorer__card">
       <div class="agent-explorer__toolbar">
-        <!-- Multiselect filters: one chip, then a count of the rest -->
-        <v-autocomplete
-          v-for="field in filterFields"
-          :key="field.key"
-          v-model="activeFilters[field.key]"
-          :items="filterOptions[field.key]"
-          :label="field.label"
-          multiple
-          chips
-          closable-chips
-          clearable
-          hide-details
-          density="compact"
-          variant="outlined"
-          bg-color="white"
-          class="agent-explorer__filter"
-          @update:menu="(open) => open && freezeFilterOrder(field.key)"
-        >
-          <template #chip="{ props, item, index }">
-            <v-chip v-if="index === 0" v-bind="props" :text="item.value" size="small" />
-            <span v-else-if="index === 1" class="agent-explorer__more">
-              (+{{ activeFilters[field.key].length - 1 }} more)
-            </span>
-          </template>
-        </v-autocomplete>
         <!-- Pick one agent to select, same as clicking its point or row -->
         <v-autocomplete
           v-model="selectedName"
+          v-model:search="agentText"
           :items="agentOptions"
-          label="Agent"
-          prepend-inner-icon="mdi-target"
+          label="Compound"
           clearable
           hide-details
           density="compact"
@@ -43,17 +18,45 @@
           bg-color="white"
           class="agent-explorer__filter"
         />
-        <v-text-field
-          v-model="search"
-          placeholder="Search…"
-          prepend-inner-icon="mdi-magnify"
-          clearable
-          hide-details
-          density="compact"
-          variant="outlined"
-          bg-color="white"
-          class="agent-explorer__filter"
-        />
+        <!-- Compact layout only: the filters fold away behind this -->
+        <v-btn
+          v-if="compact"
+          variant="tonal"
+          prepend-icon="mdi-filter-variant"
+          :append-icon="filtersOpen ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+          :aria-expanded="filtersOpen"
+          aria-controls="agent-explorer-filters"
+          class="agent-explorer__filters-toggle"
+          @click="filtersOpen = !filtersOpen"
+        >
+          Filters<template v-if="activeFilterCount"> ({{ activeFilterCount }})</template>
+        </v-btn>
+        <div
+          v-show="!compact || filtersOpen"
+          id="agent-explorer-filters"
+          class="agent-explorer__filters"
+        >
+          <!-- One value per filter. The field shows the value alone; the menu
+               adds each option's count. -->
+          <v-autocomplete
+            v-for="field in filterFields"
+            :key="field.key"
+            v-model="activeFilters[field.key]"
+            v-model:search="filterText[field.key]"
+            :items="filterOptions[field.key]"
+            :label="field.label"
+            clearable
+            hide-details
+            density="compact"
+            variant="outlined"
+            bg-color="white"
+            class="agent-explorer__filter"
+          >
+            <template #item="{ props, item }">
+              <v-list-item v-bind="props" :title="`${item.raw.value} (${item.raw.count})`" />
+            </template>
+          </v-autocomplete>
+        </div>
       </div>
 
       <div class="agent-explorer__status">
@@ -80,17 +83,16 @@
         :agents="agents"
         :rows="filteredAgents"
         :genes="crisprGenes"
-        :highlighted="searchedAgents"
         :hovered="hoveredName"
+        :height="compact ? 340 : undefined"
         class="agent-explorer__plot"
       />
 
       <v-data-table
         :headers="headers"
         :items="tableAgents"
-        :search="search"
-        :items-per-page="10"
-        :items-per-page-options="[10, 25, 50, 100, { value: -1, title: 'All' }]"
+        :items-per-page="5"
+        :items-per-page-options="[5, 10, 25, 50, 100, { value: -1, title: 'All' }]"
         :sort-by="[{ key: config.sortBy, order: 'asc' }]"
         density="compact"
         hover
@@ -120,11 +122,9 @@
             </td>
           </tr>
         </template>
-        <template #[`item.GeneSymbolOfTargets`]="{ value }">
-          {{ formatCell('GeneSymbolOfTargets', value) }}
-        </template>
-        <template #[`item.TargetOrMechanism`]="{ value }">
-          {{ formatCell('TargetOrMechanism', value) }}
+        <!-- List columns read as their values joined by the config's separator -->
+        <template v-for="key in listKeys" :key="key" #[`item.${key}`]="{ value }">
+          {{ formatCell(key, value) }}
         </template>
       </v-data-table>
     </div>
@@ -133,13 +133,21 @@
 
 <script>
   import { getOncRefData } from './oncref.js';
-  import { AGENT_EXPLORER } from './agentExplorer.js';
+  import { AGENT_EXPLORER, splitList } from './agentExplorer.js';
   import AgentExplorerUmap from './AgentExplorerUmap.vue';
 
   /**
-   * The test agent explorer: loads the OncRef data, owns the filter and search
-   * state, and renders the toolbar, the UMAP (AgentExplorerUmap) and the table. Columns,
-   * filters and the UMAP's copy come from the config (see agentExplorer.js).
+   * The test agent explorer: loads the OncRef data, owns the filter and
+   * selection state, and renders the toolbar, the UMAP (AgentExplorerUmap) and
+   * the table, top to bottom. Columns, filters and the UMAP's copy come from the
+   * config (see agentExplorer.js).
+   *
+   * Two things narrow or mark the agents:
+   *   filters    remove agents from the plot and the table;
+   *   selection  one agent, ringed in the plot and pinned atop the table.
+   *
+   * Below Vuetify's `md` breakpoint the layout is `compact`: the filters fold
+   * behind a button, the plot is shorter and the table scrolls sideways.
    */
   export default {
     name: 'AgentExplorer',
@@ -149,7 +157,7 @@
       config: { type: Object, default: () => AGENT_EXPLORER },
     },
     data() {
-      const { filterFields, headers } = this.config;
+      const { filterFields } = this.config;
       return {
         // One object per test agent: the metadata CSV row plus `umap`
         // ({ x, y, label, showLabel } from the UMAP CSV, or null without a point)
@@ -157,30 +165,45 @@
         // CRISPR gene UMAP points from the UMAP CSV, kept separate for the scatter plot
         crisprGenes: null,
         error: null,
-        search: '',
+        // Compact layout only: whether the filters are unfolded
+        filtersOpen: false,
         // CompoundName of the agent selected in the plot or table, or null.
         // One at a time; it is ringed in the plot and pinned atop the table.
         selectedName: null,
         // CompoundName of the agent whose table row is under the mouse (or has
         // keyboard focus), ringed in the plot; null otherwise
         hoveredName: null,
-        filterFields,
-        // Selected values per filter field, e.g. { Class: ['biologic'], ... }
-        activeFilters: Object.fromEntries(filterFields.map((f) => [f.key, []])),
-        // Per filter field, the values selected when its menu last opened. They
-        // sort first in the options, frozen while the menu is open so options
-        // don't jump under the cursor as they are ticked.
-        filterOrderValues: Object.fromEntries(filterFields.map((f) => [f.key, []])),
-        // `key` is the CSV column name; `title` is what the header shows
-        headers,
+        // Selected value per filter field, or null, e.g. { Class: 'biologic', ... }
+        activeFilters: Object.fromEntries(filterFields.map((f) => [f.key, null])),
+        // The text in each filter's input, and in the agent picker's. Vuetify
+        // keeps a picked value's title there and does not empty it when the
+        // value is cleared from outside the field, which leaves the label
+        // floating over an empty field; so it is set here (see clearFilters and
+        // the selectedName watcher).
+        filterText: Object.fromEntries(filterFields.map((f) => [f.key, ''])),
+        agentText: '',
       };
     },
     computed: {
+      // Below Vuetify's `md` breakpoint (960px); see the component comment
+      compact() {
+        return this.$vuetify.display.smAndDown;
+      },
+      // `key` is the CSV column name; `title` is what the header shows
+      headers() {
+        return this.config.headers;
+      },
+      filterFields() {
+        return this.config.filterFields;
+      },
+      listKeys() {
+        return Object.keys(this.config.listFields);
+      },
       loaded() {
         return this.agents !== null;
       },
       activeFilterCount() {
-        return Object.values(this.activeFilters).filter((v) => v.length).length;
+        return Object.values(this.activeFilters).filter(Boolean).length;
       },
       filteredAgents() {
         return this.agents.filter((row) =>
@@ -193,17 +216,12 @@
         if (!this.selectedName) return null;
         return this.filteredAgents.find((row) => row.CompoundName === this.selectedName) ?? null;
       },
-      // Agent picker options: the filtered agents by display name, the selected
-      // one first. Hidden agents are left out, matching the selection being
-      // cleared when filters hide it.
+      // Agent picker options: the filtered agents by display name. Hidden agents
+      // are left out, matching the selection being cleared when filters hide it.
       agentOptions() {
-        const selected = this.selectedName;
         return this.filteredAgents
           .map((row) => ({ title: row.FormattedName, value: row.CompoundName }))
-          .sort(
-            (a, b) =>
-              (b.value === selected) - (a.value === selected) || a.title.localeCompare(b.title),
-          );
+          .sort((a, b) => a.title.localeCompare(b.title));
       },
       // Table rows: the filtered agents minus the selected one, which the table
       // pins above them instead
@@ -213,24 +231,9 @@
           ? this.filteredAgents.filter((row) => row !== selected)
           : this.filteredAgents;
       },
-      // Filtered agents matching the search box across the table columns, the
-      // same case-insensitive substring match v-data-table applies. Null when
-      // the search is empty, so the plot shows no highlight.
-      searchedAgents() {
-        const query = (this.search || '').trim().toLowerCase();
-        if (!query) return null;
-        const keys = this.headers.map((h) => h.key);
-        return this.filteredAgents.filter((row) =>
-          keys.some((key) =>
-            String(row[key] ?? '')
-              .toLowerCase()
-              .includes(query),
-          ),
-        );
-      },
       // Dropdown options per field, with counts that reflect every *other* active
       // filter, so each option shows how many rows selecting it would leave.
-      // Values selected when the menu opened come first, then by count.
+      // Most common first.
       filterOptions() {
         const options = {};
         for (const field of this.filterFields) {
@@ -247,20 +250,19 @@
             for (const v of this.valuesOf(row, field)) counts.set(v, counts.get(v) + 1);
           }
 
-          const first = new Set(this.filterOrderValues[field.key]);
           options[field.key] = [...counts]
-            .map(([value, count]) => ({ title: `${value} (${count})`, value }))
-            .sort(
-              (a, b) =>
-                first.has(b.value) - first.has(a.value) ||
-                counts.get(b.value) - counts.get(a.value) ||
-                a.value.localeCompare(b.value),
-            );
+            .map(([value, count]) => ({ title: value, value, count }))
+            .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
         }
         return options;
       },
     },
     watch: {
+      // Selected or deselected by a click on the plot or a row: keep the
+      // picker's text in step (see agentText)
+      selectedName() {
+        this.agentText = this.selectedAgent?.FormattedName ?? '';
+      },
       // Drop a selection the filters have hidden, so it does not reappear later
       selectedAgent(agent) {
         if (!agent) this.selectedName = null;
@@ -309,33 +311,26 @@
           onBlur: () => this.clearHovered(item),
         };
       },
-      // Table cell text: list fields read as comma/semicolon-separated values
+      // Table cell text: list fields read as their values, joined by the
+      // config's separator
       formatCell(key, value) {
-        if (key === 'GeneSymbolOfTargets') return this.splitList(value).join(', ');
-        if (key === 'TargetOrMechanism') return this.splitList(value).join('; ');
-        return value;
-      },
-      splitList(value) {
-        return (value || '')
-          .split(';')
-          .map((s) => s.trim())
-          .filter(Boolean);
+        const separator = this.config.listFields[key];
+        return separator ? splitList(value).join(separator) : value;
       },
       // All values a row has for a filter field (one for plain columns, several for lists)
       valuesOf(row, field) {
-        return field.list ? this.splitList(row[field.key]) : [row[field.key]].filter(Boolean);
+        return field.list ? splitList(row[field.key]) : [row[field.key]].filter(Boolean);
       },
       matchesFilter(row, field) {
         const selected = this.activeFilters[field.key];
-        if (!selected.length) return true;
-        return this.valuesOf(row, field).some((v) => selected.includes(v));
-      },
-      // Snapshot a field's selection as its menu opens; see filterOrderValues
-      freezeFilterOrder(key) {
-        this.filterOrderValues[key] = [...this.activeFilters[key]];
+        if (!selected) return true;
+        return this.valuesOf(row, field).includes(selected);
       },
       clearFilters() {
-        for (const field of this.filterFields) this.activeFilters[field.key] = [];
+        for (const { key } of this.filterFields) {
+          this.activeFilters[key] = null;
+          this.filterText[key] = '';
+        }
       },
     },
   };
@@ -366,16 +361,18 @@
     max-width: 320px;
   }
 
-  .agent-explorer__clear {
-    align-self: center;
+  /* The filters flow in the toolbar's own row, as if the wrapper were not there */
+  .agent-explorer__filters {
+    display: contents;
   }
 
-  /* "(+N more)" after a filter's first chip */
-  .agent-explorer__more {
-    margin-left: 4px;
-    font-size: 0.8125rem;
-    color: rgba(0, 0, 0, 0.6);
-    white-space: nowrap;
+  /* As tall as the fields beside it */
+  .agent-explorer__filters-toggle {
+    height: 40px;
+  }
+
+  .agent-explorer__clear {
+    align-self: center;
   }
 
   .agent-explorer__status {
@@ -420,7 +417,7 @@
     color: rgba(0, 0, 0, 0.6) !important;
     background: rgba(0, 0, 0, 0.015);
     white-space: nowrap;
-    height: 44px !important;
+    height: 36px !important;
   }
 
   .agent-explorer__table :deep(thead tr) {
@@ -428,12 +425,31 @@
   }
 
   .agent-explorer__table :deep(.v-data-table__td) {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
     color: rgba(0, 0, 0, 0.82);
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
     vertical-align: middle;
     border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+  }
+
+  /* Less room between columns than Vuetify's 16px a side. The outer edges keep
+     16px, in line with the toolbar and the plot above. */
+  .agent-explorer__table :deep(.v-data-table__th),
+  .agent-explorer__table :deep(.v-data-table__td) {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+
+  .agent-explorer__table :deep(.v-data-table__th:first-child),
+  .agent-explorer__table :deep(.v-data-table__td:first-child) {
+    padding-left: 16px !important;
+  }
+
+  .agent-explorer__table :deep(.v-data-table__th:last-child),
+  .agent-explorer__table :deep(.v-data-table__td:last-child) {
+    padding-right: 16px !important;
   }
 
   .agent-explorer__table :deep(tbody tr:nth-child(even) > td) {
@@ -442,6 +458,37 @@
 
   .agent-explorer__table :deep(tbody tr:last-child > td) {
     border-bottom: 0 !important;
+  }
+
+  /* Compact: keep the columns readable and scroll the table sideways instead,
+     with the agent name pinned at the left. The pinned cells need an opaque
+     background, so the row tints are layered over white. `!important` beats
+     the `position: relative` Vuetify sets on hoverable cells. */
+  .agent-explorer--compact .agent-explorer__table :deep(table) {
+    min-width: 720px;
+  }
+
+  .agent-explorer--compact .agent-explorer__table :deep(th:first-child),
+  .agent-explorer--compact .agent-explorer__table :deep(td:first-child) {
+    position: sticky !important;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+  }
+
+  .agent-explorer--compact .agent-explorer__table :deep(th:first-child) {
+    background: linear-gradient(rgba(0, 0, 0, 0.015), rgba(0, 0, 0, 0.015)), #fff;
+  }
+
+  .agent-explorer--compact .agent-explorer__table :deep(tbody tr:nth-child(even) > td:first-child) {
+    background: linear-gradient(rgba(0, 0, 0, 0.012), rgba(0, 0, 0, 0.012)), #fff;
+  }
+
+  .agent-explorer--compact
+    .agent-explorer__table
+    :deep(.agent-explorer__row--selected > td:first-child) {
+    background:
+      linear-gradient(rgba(var(--v-theme-primary), 0.08), rgba(var(--v-theme-primary), 0.08)), #fff !important;
   }
 
   /* ── Row selection ───────────────────────────────────────────────── */
