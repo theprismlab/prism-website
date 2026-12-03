@@ -45,8 +45,6 @@
           <h3 class="prism-text-headline-small" style="text-align: center">
             OncRef composition and association with multiomic features
           </h3>
-
-          <manuscript-figures />
         </app-container>
 
         <app-container wide>
