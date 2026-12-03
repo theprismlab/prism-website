@@ -298,8 +298,9 @@
 
   .agent-umap__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 0 12px;
     min-height: 36px;
     margin-bottom: 4px;
   }

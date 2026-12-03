@@ -148,10 +148,9 @@
     background:
       linear-gradient(
           100deg,
-          rgba(10, 20, 48, 0.88) 0%,
-          rgba(16, 32, 78, 0.66) 45%,
-          rgba(32, 44, 110, 0.3) 75%,
-          rgba(48, 56, 130, 0.12) 100%
+          rgba(32, 44, 110, 0.3) 0%,
+          rgba(2, 5, 12, 0.86) 35%,
+          rgba(32, 44, 110, 0.3) 85% /* rgba(48, 56, 130, 0.12) 100% */
         )
         center / cover no-repeat,
       #0b1430 url('/images/oncref_manuscript/oncref-hero-banner.png') center 30% / cover no-repeat;
@@ -159,7 +158,7 @@
     /* min-height: 80vh; */
     /* Soft shadow lifts the type off the brighter molecules behind it */
     text-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.6),
+      0 1px 2px rgba(0, 0, 0, 0.8),
       0 2px 12px rgba(0, 0, 0, 0.45);
   }
   .manuscript-header :deep(h1) {

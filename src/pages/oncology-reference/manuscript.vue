@@ -42,16 +42,12 @@
 
       <section id="composition">
         <app-container narrow>
-          <h3 class="prism-text-headline-small" style="text-align: center">
+          <h3 class="prism-text-headline-small">
             OncRef composition and association with multiomic features
           </h3>
         </app-container>
 
         <app-container wide>
-          <h3 class="prism-text-headline-small" style="text-align: center">
-            OncRef composition and association with multiomic features
-          </h3>
-
           <manuscript-figure-carousel />
         </app-container>
       </section>
@@ -113,7 +109,7 @@
 
       <section id="explorer">
         <app-container narrow>
-          <prism-section-title> Explore the OncRef similarity map</prism-section-title>
+          <h2 class="prism-text-headline-medium text-center">Explore the OncRef similarity map</h2>
         </app-container>
         <app-container wide>
           <agent-explorer-side />
