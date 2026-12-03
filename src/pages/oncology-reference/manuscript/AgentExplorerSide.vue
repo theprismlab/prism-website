@@ -58,10 +58,6 @@
           />
 
           <div class="agent-explorer__status">
-            <span class="agent-explorer__count">
-              Showing <strong>{{ filteredAgents.length }}</strong> of {{ agents.length }}
-              {{ config.unit }}
-            </span>
             <v-btn
               v-if="activeFilterCount"
               variant="text"
@@ -73,7 +69,19 @@
             >
               Clear filters
             </v-btn>
+            <span class="agent-explorer__count">
+              Showing <strong>{{ filteredAgents.length }}</strong> of {{ agents.length }}
+              {{ config.unit }}
+            </span>
           </div>
+          <!-- Toggles the UMAP's CRISPR gene layer; the plot's own checkbox is hidden -->
+          <v-checkbox
+            v-model="showGenes"
+            label="Show genes"
+            density="compact"
+            hide-details
+            class="agent-explorer__genes"
+          />
         </aside>
 
         <agent-explorer-umap
@@ -84,6 +92,8 @@
           :genes="crisprGenes"
           :highlighted="searchedAgents"
           :hovered="hoveredName"
+          :show-genes="showGenes"
+          :show-count="false"
           legend="right"
           class="agent-explorer__plot"
         />
@@ -164,6 +174,8 @@
         crisprGenes: null,
         error: null,
         search: '',
+        // Whether the UMAP draws its CRISPR gene layer (the sidebar checkbox)
+        showGenes: true,
         // CompoundName of the agent selected in the plot or table, or null.
         // One at a time; it is ringed in the plot and pinned atop the table.
         selectedName: null,
@@ -405,7 +417,7 @@
     white-space: nowrap;
   }
 
-  /* Count and "Clear filters" at the foot of the sidebar */
+  /* Count and "Clear filters" at the foot of the sidebar, above the gene toggle */
   .agent-explorer__status {
     display: flex;
     flex-direction: column;
@@ -413,7 +425,16 @@
     gap: 4px;
     margin-top: auto;
     padding-top: 8px;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    /* border-top: 1px solid rgba(0, 0, 0, 0.08); */
+  }
+
+  .agent-explorer__genes {
+    flex: 0 0 auto;
+    margin-left: -8px;
+  }
+
+  .agent-explorer__genes :deep(.v-label) {
+    font-size: 0.8125rem;
   }
 
   .agent-explorer__count {

@@ -2,15 +2,19 @@
   <div class="agent-umap">
     <div class="agent-umap__header">
       <span class="agent-umap__title">{{ title ?? config.title }}</span>
-      <span class="agent-umap__count">
+      <!-- Hosts the plot's "Drag to zoom…" hint element; see placeLegends -->
+      <span ref="hintSlot" class="agent-umap__hint" />
+      <span v-if="showCount" class="agent-umap__count">
         <strong>{{ points.length }}</strong> plotted
         <template v-if="unplottedCount"> · {{ unplottedCount }} without coordinates</template>
         <template v-if="highlighted">
           · <strong>{{ highlightedPointCount }}</strong> match search</template
         >
       </span>
+      <!-- Only when the parent does not control the gene layer (see showGenes) -->
       <v-checkbox
-        v-model="showGenes"
+        v-if="showGenes === null"
+        v-model="ownShowGenes"
         label="Show genes"
         density="compact"
         hide-details
@@ -91,12 +95,16 @@
    * Agents and genes are adapted into uniform `{ id, x, y, … }` points so the
    * plot's axes read the same fields for both layers.
    *
+   * `showGenes` controls the CRISPR gene layer from outside, e.g. from a
+   * checkbox in a parent's toolbar; the header's own "Show genes" checkbox is
+   * drawn only while it is left null.
+   *
    * `legend` places the plot's legends below the plot ('bottom', the library
-   * default) or in a side panel to its right ('right'). The zoom hint stays in
-   * the plot footer either way. The library draws its legends into fixed `<div>`s
-   * it keeps references to, so for 'right' those elements are moved into the
-   * panel after mount (see placeLegends); the library keeps redrawing into them
-   * wherever they live, and is itself untouched.
+   * default) or in a side panel to its right ('right'). The library draws its
+   * legends and its "Drag to zoom…" hint into fixed elements it keeps references
+   * to, so after mount the hint is moved into the header beside the title, and
+   * for 'right' the legends into the panel (see placeLegends); the library keeps
+   * redrawing into them wherever they live, and is itself untouched.
    */
   export default {
     name: 'AgentExplorerUmap',
@@ -117,6 +125,11 @@
       height: { type: Number, default: 460 },
       // 'small', 'medium' or 'large' (see chartText.js), or a number of pixels
       fontSize: { type: [String, Number], default: 'medium' },
+      // The header's "N plotted" count; off when the parent shows its own count
+      showCount: { type: Boolean, default: true },
+      // Whether the gene layer is drawn, when a parent controls it; null leaves
+      // it to the header's own checkbox
+      showGenes: { type: Boolean, default: null },
       // Where the legends sit: 'bottom' (below the plot) or 'right' (a column beside it)
       legend: {
         type: String,
@@ -129,7 +142,8 @@
       return {
         // Mirrors the plot's zoom state so the "Reset zoom" button can react
         zoomed: false,
-        showGenes: true,
+        // The header checkbox's state, used while `showGenes` is null
+        ownShowGenes: true,
         pointKey: (d) => d.id,
       };
     },
@@ -147,9 +161,12 @@
             agent: row,
           }));
       },
+      genesVisible() {
+        return this.showGenes ?? this.ownShowGenes;
+      },
       // Empty while genes are hidden, so the plot's gene layer simply drains
       genePoints() {
-        if (!this.showGenes) return [];
+        if (!this.genesVisible) return [];
         return this.genes.map((gene) => ({
           id: gene.n,
           x: gene.x,
@@ -259,15 +276,16 @@
       placeLegends() {
         const footer = this.$refs.plot?.$el.querySelector('.scatter-plot__footer');
         if (!footer) return;
+        // The hint always moves up to the header, so the footer is empty (and
+        // hidden) when the legends are in the panel
+        const hint = this.$el.querySelector('.scatter-plot__hint');
+        if (hint) this.$refs.hintSlot.appendChild(hint);
         const panel = this.$refs.legendPanel;
         if (this.legend === 'right' && panel) {
-          for (const el of [...footer.children]) {
-            if (!el.classList.contains('scatter-plot__hint')) panel.appendChild(el);
-          }
+          for (const el of [...footer.children]) panel.appendChild(el);
           return;
         }
-        const hint = footer.querySelector('.scatter-plot__hint');
-        for (const el of [...(panel?.children ?? [])]) footer.insertBefore(el, hint);
+        for (const el of [...(panel?.children ?? [])]) footer.appendChild(el);
       },
     },
   };
@@ -288,7 +306,6 @@
 
   .agent-umap__toggle {
     flex: 0 0 auto;
-    margin-left: auto;
   }
 
   .agent-umap__toggle :deep(.v-label) {
@@ -301,9 +318,32 @@
     color: rgba(0, 0, 0, 0.82);
   }
 
+  /* The library's zoom hint, moved here from the plot footer (see placeLegends).
+     It pushes the count and controls to the right. */
+  .agent-umap__hint {
+    margin-right: auto;
+  }
+
+  .agent-umap__hint:empty {
+    display: none;
+  }
+
+  .agent-umap__hint :deep(.scatter-plot__hint) {
+    margin-left: 0;
+    font-size: 0.8125rem;
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  /* The count sits at the right, ahead of any controls */
   .agent-umap__count {
     font-size: 0.8125rem;
     color: rgba(0, 0, 0, 0.6);
+    text-align: right;
+  }
+
+  /* Nothing left in the footer once the hint (and legends) have moved out */
+  .agent-umap__plot :deep(.scatter-plot__footer:empty) {
+    display: none;
   }
 
   .agent-umap__count strong {
