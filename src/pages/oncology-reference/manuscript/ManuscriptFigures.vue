@@ -26,49 +26,19 @@
 </template>
 
 <script>
-  const figurePath = import.meta.env.BASE_URL + 'images/oncref_manuscript/';
+  import { MANUSCRIPT_FIGURES } from './content.js';
 
   /**
    * ManuscriptFigures
    *
    * Manuscript figures on a 12-column grid. Each figure is a bordered card:
    * "<bold label> caption" in a shaded strip on top, the image beneath.
-   *
-   * Figure fields: { src, alt?, label, caption, cols?, maxHeight? }
-   *   src        image URL; empty shows a placeholder
-   *   cols       columns out of 12 on md+ screens (default 12 = full row)
-   *   maxHeight  caps the image height (px number or CSS length string)
+   * Figures (and their `cols` widths) come from MANUSCRIPT_FIGURES in content.js.
    */
   export default {
     name: 'ManuscriptFigures',
     data() {
-      return {
-        figures: [
-          {
-            src: figurePath + 'Figures-01a.png',
-            label: 'Figure 1a.',
-            caption:
-              'Depiction of 265 test agents in the OncRef dataset by target pathway and modality.',
-            cols: 6,
-            maxHeight: 350,
-          },
-          {
-            src: figurePath + 'Figures-01b.png',
-            label: 'Figure 1b.',
-            caption:
-              'PRISM viability profiles across 891 cell lines are associated with orthogonal baseline feature datasets from DepMap.',
-            cols: 6,
-            maxHeight: 350,
-          },
-          {
-            src: figurePath + 'Figures-01a2.png',
-            label: 'Figure XX.',
-            caption:
-              'Depiction of 265 test agents in the OncRef dataset by class, clinical stage, and screening status.',
-            maxHeight: 350,
-          },
-        ],
-      };
+      return { figures: MANUSCRIPT_FIGURES };
     },
   };
 </script>

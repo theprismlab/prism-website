@@ -48,6 +48,14 @@
 
           <manuscript-figures />
         </app-container>
+
+        <app-container wide>
+          <h3 class="prism-text-headline-small" style="text-align: center">
+            OncRef composition and association with multiomic features
+          </h3>
+
+          <manuscript-figure-carousel />
+        </app-container>
       </section>
 
       <section v-if="showParallelSets" id="dataset">
@@ -140,6 +148,7 @@
   import AgentExplorerSide from './manuscript/AgentExplorerSide.vue';
   import AssayWorkflow from './manuscript/AssayWorkflow.vue';
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
+  import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
   import ManuscriptStoryCards from './manuscript/ManuscriptStoryCards.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
   // import ManuscriptHeader from './manuscript/ManuscriptHeader.vue';
@@ -151,6 +160,7 @@
     components: {
       AgentExplorerSide,
       ManuscriptFigures,
+      ManuscriptFigureCarousel,
       // ManuscriptHeader,
       AssayWorkflow,
       ManuscriptStoryCards,

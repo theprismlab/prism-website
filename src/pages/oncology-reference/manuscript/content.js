@@ -124,3 +124,34 @@ export const STORY_CARDS = [
     ],
   },
 ];
+
+const figurePath = import.meta.env.BASE_URL + 'images/oncref_manuscript/';
+
+// Manuscript figures: { src, alt?, label, caption, cols?, maxHeight? }
+//   src        image URL; empty shows a placeholder
+//   cols       width out of 12 columns on md+ screens (default 12 = full width)
+//   maxHeight  caps the image height (px number or CSS length string)
+export const MANUSCRIPT_FIGURES = [
+  {
+    src: figurePath + 'Figures-01a.png',
+    label: 'Figure 1a.',
+    caption: 'Depiction of 265 test agents in the OncRef dataset by target pathway and modality.',
+    cols: 6,
+    maxHeight: 350,
+  },
+  {
+    src: figurePath + 'Figures-01b.png',
+    label: 'Figure 1b.',
+    caption:
+      'PRISM viability profiles across 891 cell lines are associated with orthogonal baseline feature datasets from DepMap.',
+    cols: 6,
+    maxHeight: 350,
+  },
+  {
+    src: figurePath + 'Figures-01a2.png',
+    label: 'Figure XX.',
+    caption:
+      'Depiction of 265 test agents in the OncRef dataset by class, clinical stage, and screening status.',
+    maxHeight: 350,
+  },
+];
