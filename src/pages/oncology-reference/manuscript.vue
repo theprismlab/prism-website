@@ -8,7 +8,7 @@
     <article class="manuscript-body">
       <section id="overview">
         <app-container narrow>
-          <h2 class="prism-headline-small font-weight-medium" style="text-align: center">
+          <h2 class="prism-headline-small font-weight-medium my-10" style="text-align: center">
             A pan-cancer reference of cancer therapeutics from the PRISM platform — 396 clinically
             relevant agents screened across 891 barcoded cancer cell lines spanning 29 tumor
             lineages, integrated with genome-wide CRISPR knockout profiles.
@@ -20,7 +20,7 @@
 
       <section id="summary">
         <app-container narrow>
-          <prism-section-title gradient>Summary</prism-section-title>
+          <prism-section-title>Summary</prism-section-title>
           <p class="prism-text-body-large">
             Transformative therapeutic approaches are emerging to address cancer complexity and
             heterogeneity, underscoring the need for systematic drug evaluation methodologies to
@@ -108,9 +108,7 @@
 
       <section id="explorer">
         <app-container narrow>
-          <h3 class="prism-text-headline-medium" style="text-align: center">
-            Explore the OncRef similarity map
-          </h3>
+          <prism-section-title> Explore the OncRef similarity map</prism-section-title>
         </app-container>
         <app-container wide>
           <agent-explorer-side />
