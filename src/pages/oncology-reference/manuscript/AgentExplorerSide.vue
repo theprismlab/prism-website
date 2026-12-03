@@ -84,6 +84,7 @@
           :genes="crisprGenes"
           :highlighted="searchedAgents"
           :hovered="hoveredName"
+          legend="right"
           class="agent-explorer__plot"
         />
       </div>
