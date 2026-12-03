@@ -8,7 +8,7 @@
     <article class="manuscript-body">
       <section id="overview">
         <app-container narrow>
-          <h2 class="prism-headline-small font-weight-medium my-10" style="text-align: center">
+          <h2 class="prism-text-headline-small my-10" style="text-align: center">
             A pan-cancer reference of cancer therapeutics from the PRISM platform — 396 clinically
             relevant agents screened across 891 barcoded cancer cell lines spanning 29 tumor
             lineages, integrated with genome-wide CRISPR knockout profiles.
@@ -20,7 +20,7 @@
 
       <section id="summary">
         <app-container narrow>
-          <prism-section-title>Summary</prism-section-title>
+          <h2 class="prism-text-headline-medium">Summary</h2>
           <p class="prism-text-body-large">
             Transformative therapeutic approaches are emerging to address cancer complexity and
             heterogeneity, underscoring the need for systematic drug evaluation methodologies to
@@ -42,11 +42,10 @@
 
       <section id="composition">
         <app-container narrow>
-          <h3 class="prism-text-headline-medium" style="text-align: center">
+          <h3 class="prism-text-headline-small" style="text-align: center">
             OncRef composition and association with multiomic features
           </h3>
-        </app-container>
-        <app-container>
+
           <manuscript-figures />
         </app-container>
       </section>
@@ -117,26 +116,20 @@
 
       <section id="nominations">
         <app-container narrow>
-          <v-card variant="outlined" class="nominations-cta">
+          <router-link
+            to="/oncology-reference/nominations"
+            class="nominations-cta"
+            aria-label="Learn more about nominations"
+          >
             <div class="nominations-cta__content">
-              <section-overline gradient>Nominations</section-overline>
-              <h2 class="prism-text-display-small mt-1 mb-3">Help grow the Oncology Reference</h2>
-              <p class="prism-text-body-large mb-0">
+              <h2 class="prism-text-headline-small mt-0 mb-1">Help grow the Oncology Reference</h2>
+              <p class="prism-text-body-medium mb-0">
                 We are excited to accept nominations to continue to grow our Oncology Reference
                 library.
               </p>
             </div>
-            <v-btn
-              to="/oncology-reference/nominations"
-              color="primary"
-              variant="flat"
-              size="large"
-              append-icon="mdi-arrow-right"
-              class="align-self-start"
-            >
-              Learn more about nominations
-            </v-btn>
-          </v-card>
+            <v-icon class="nominations-cta__arrow" icon="mdi-arrow-right" size="40" />
+          </router-link>
         </app-container>
       </section>
     </article>
@@ -206,28 +199,85 @@
     margin-top: 2rem;
   }
 
+  /* One compact row: text on the left, button on the right; stacks on small screens.
+     Styled like the abstract stat cards: frosted fill, gradient border, gradient heading. */
   .nominations-cta {
+    --nominations-gradient: linear-gradient(135deg, #0b1a5e, #1d4ed8 70%);
+    position: relative;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: 24px;
-    padding: 28px 32px;
-    border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+    padding: 16px 24px;
     border-radius: var(--prism-radius-lg);
-    background: linear-gradient(
-      180deg,
-      rgba(var(--v-theme-on-surface), 0.035) 0%,
-      rgba(var(--v-theme-on-surface), 0.015) 100%
-    );
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    /* The whole card is the link */
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+  .nominations-cta:hover,
+  .nominations-cta:focus-visible {
+    box-shadow: 0 4px 12px rgba(16, 24, 40, 0.1);
+    transform: translateY(-1px);
+  }
+  .nominations-cta:focus-visible {
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 2px;
+  }
+  .nominations-cta__arrow {
+    flex: 0 0 auto;
+    color: rgb(var(--v-theme-primary));
+    transition: transform 0.2s ease;
+  }
+  .nominations-cta:hover .nominations-cta__arrow {
+    transform: translateX(4px);
+  }
+  /* Gradient border on a masked pseudo-element, matching .abstract-stat::before */
+  .nominations-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--nominations-gradient);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
   }
   .nominations-cta__content {
     max-width: 640px;
   }
+  .nominations-cta__content h2 {
+    color: rgb(var(--v-theme-on-surface));
+    background: var(--nominations-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
   /* xs */
   @media (max-width: 600px) {
     .nominations-cta {
-      gap: 20px;
-      padding: 20px 16px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+    }
+    .nominations-cta__arrow {
+      align-self: flex-end;
     }
   }
 </style>
