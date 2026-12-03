@@ -1,12 +1,15 @@
 <template>
   <ul class="abstract-stats">
-    <li v-for="stat in stats" :key="stat.label" class="abstract-stat">
+    <li
+      v-for="stat in stats"
+      :key="stat.label"
+      class="abstract-stat"
+      :class="{ 'abstract-stat--has-image': stat.image }"
+      :style="stat.image ? { '--abstract-stat-image': `url(${stat.image})` } : null"
+    >
       <!-- <span v-if="stat.icon" class="abstract-stat__icon" aria-hidden="true">
         <v-icon :icon="stat.icon" size="22" />
       </span> -->
-      <span v-if="stat.image" class="abstract-stat__icon" aria-hidden="true">
-        <v-img :src="stat.image" :alt="stat.label" />
-      </span>
       <div class="abstract-stat__body">
         <div class="abstract-stat__headline">
           <span v-if="hasValue(stat)" class="abstract-stat__value prism-text-headline-large">
@@ -101,6 +104,16 @@
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+
+  /* Image as a background layer pinned to the card's left edge, over the
+     frosted fill. The body is padded so the text clears it. */
+  .abstract-stat--has-image {
+    --abstract-stat-image-size: 64px;
+    padding-left: calc(var(--abstract-stat-image-size) + 16px);
+    background:
+      var(--abstract-stat-image) left 8px center / var(--abstract-stat-image-size) auto no-repeat,
+      rgba(255, 255, 255, 0.72);
   }
 
   /* Gradient border, dark blue to dark purple. Drawn on a masked pseudo-element
