@@ -1,7 +1,18 @@
 <template>
   <page>
     <manuscript-header-hero />
+    <page-section width="wide">
+      <app-container narrow>
+        <h2 class="prism-headline-small font-weight-medium mb-0" style="text-align: center">
+          A pan-cancer reference of cancer therapeutics from the PRISM platform — 396 clinically
+          relevant agents screened across 891 barcoded cancer cell lines spanning 29 tumor lineages,
+          integrated with genome-wide CRISPR knockout profiles.
+        </h2>
+        <!-- Summary band: what the resource contains, separate from the citation -->
 
+        <manuscript-stat-cards />
+      </app-container>
+    </page-section>
     <!-- -------------------------------------------------------
       SECTION 
       ------------------------------------------------------- -->
@@ -118,7 +129,7 @@
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptStoryCards from './manuscript/ManuscriptStoryCards.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
-  import ManuscriptHeader from './manuscript/ManuscriptHeader.vue';
+  // import ManuscriptHeader from './manuscript/ManuscriptHeader.vue';
   import ManuscriptVignettes from './manuscript/ManuscriptVignettes.vue';
   import AgentParallelSets from './manuscript/AgentParallelSets.vue';
 
@@ -127,7 +138,7 @@
     components: {
       AgentExplorer,
       ManuscriptFigures,
-      ManuscriptHeader,
+      // ManuscriptHeader,
       AssayWorkflow,
       ManuscriptStoryCards,
       ManuscriptStatCards,

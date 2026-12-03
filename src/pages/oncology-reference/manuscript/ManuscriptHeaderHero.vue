@@ -13,7 +13,7 @@
 
     <!-- Author list: each name followed by its affiliation marks as superscript.
          Collapsed, only the first few authors show; expanded, all of them do. -->
-    <p id="manuscript-authors" class="prism-text-body-medium manuscript-header__authors mb-0">
+    <p id="manuscript-authors" class="prism-text-body-large manuscript-header__authors mb-0">
       <template v-for="(author, i) in authorsShown" :key="author.name">
         <template v-if="!isTruncated && i === authorsShown.length - 1">and </template>
         <span class="text-no-wrap"
@@ -32,7 +32,7 @@
         <ul
           v-show="expanded"
           id="manuscript-affiliations"
-          class="manuscript-header__affiliation-list prism-text-body-small"
+          class="manuscript-header__affiliation-list prism-text-body-medium"
         >
           <li v-for="aff in manuscript.affiliations" :key="aff.mark">
             <sup>{{ aff.mark }}</sup>
@@ -42,13 +42,16 @@
       </v-expand-transition>
       <button
         type="button"
-        class="manuscript-header__toggle"
+        class="manuscript-header__toggle prism-text-body-medium"
         :aria-expanded="expanded"
         aria-controls="manuscript-authors manuscript-affiliations"
         @click="expanded = !expanded"
       >
-        <span class="manuscript-header__toggle-label">{{
+        <!-- <span class="manuscript-header__toggle-label">{{
           expanded ? 'Show less' : `Show all ${manuscript.authors.length} authors & affiliations`
+        }}</span> -->
+        <span class="manuscript-header__toggle-label">{{
+          expanded ? 'Show less' : `Show all authors & affiliations`
         }}</span>
         <v-icon :icon="expanded ? 'mdi-chevron-up' : 'mdi-chevron-down'" size="small" />
       </button>
@@ -56,13 +59,12 @@
 
     <!-- Citation as one quiet line, the way a journal prints it. Each item
          renders only once its value is filled in. -->
-    <p v-if="hasMeta" class="manuscript-header__citation prism-text-body-small">
+    <p v-if="hasMeta" class="manuscript-header__citation prism-text-body-medium">
       <span v-if="manuscript.journal" class="manuscript-header__journal">{{
         manuscript.journal
       }}</span>
-      <span v-if="manuscript.date">Published {{ manuscript.date }}</span>
+      <span v-if="manuscript.date">{{ manuscript.date }}</span>
       <span v-if="manuscript.doi">
-        DOI
         <a :href="doiUrl" target="_blank" rel="noopener">{{ manuscript.doi }}</a>
       </span>
     </p>
@@ -193,7 +195,7 @@
     background: none;
     font: inherit;
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 400;
     color: rgba(var(--hero-ink), 0.85);
     cursor: pointer;
   }

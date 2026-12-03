@@ -89,7 +89,7 @@ export const MANUSCRIPT = {
       text: 'Correspondence: reesm@broadinstitute.org (M.G.R.), jroth@broadinstitute.org (J.A.R.), wsellers@broadinstitute.org (W.R.S.)',
     },
   ],
-  journal: 'TBD',
+  journal: 'Cell',
   date: 'Month DD, YYYY',
   doi: '10.1101/2025.XX.XX.XXXXXX',
   pdfUrl: '#',
