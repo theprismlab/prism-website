@@ -107,12 +107,30 @@
   }
 
   /* Image as a background layer pinned to the card's left edge, over the
-     frosted fill. The body is padded so the text clears it. */
+     frosted fill and behind the text. */
   .abstract-stat--has-image {
-    --abstract-stat-image-size: 64px;
-    padding-left: calc(var(--abstract-stat-image-size) + 16px);
+    --abstract-stat-image-size: 140px;
+    /* Negative offsets let the image bleed in from the corner. The offset is
+       measured from whichever edge is named in the `background` position below. */
+    --abstract-stat-image-x: -16px;
+    --abstract-stat-image-y: -16px;
+    padding-top: 50px;
     background:
-      var(--abstract-stat-image) left 8px center / var(--abstract-stat-image-size) auto no-repeat,
+      /* Scrim: clear at the top so the image reads, near-solid behind the text */
+      linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.55) 40%,
+        rgba(255, 255, 255, 0.92) 75%,
+        rgba(255, 255, 255, 0.96) 100%
+      ),
+      /* Top-right corner (active) */
+      var(--abstract-stat-image) right var(--abstract-stat-image-x) top var(--abstract-stat-image-y) /
+        var(--abstract-stat-image-size) auto no-repeat,
+      /* Top-left corner (previous) — swap `right` for `left` above to restore
+      var(--abstract-stat-image) left var(--abstract-stat-image-x) top var(--abstract-stat-image-y) /
+        var(--abstract-stat-image-size) auto no-repeat,
+      */
       rgba(255, 255, 255, 0.72);
   }
 

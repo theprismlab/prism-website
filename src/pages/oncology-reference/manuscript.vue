@@ -3,7 +3,7 @@
     <manuscript-header-hero />
     <page-section width="wide">
       <app-container narrow>
-        <h2 class="prism-headline-small font-weight-medium mb-0" style="text-align: center">
+        <h2 class="prism-headline-small font-weight-medium mt-4 mb-8" style="text-align: center">
           A pan-cancer reference of cancer therapeutics from the PRISM platform — 396 clinically
           relevant agents screened across 891 barcoded cancer cell lines spanning 29 tumor lineages,
           integrated with genome-wide CRISPR knockout profiles.
