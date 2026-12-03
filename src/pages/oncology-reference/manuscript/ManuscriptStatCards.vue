@@ -1,8 +1,11 @@
 <template>
   <ul class="abstract-stats">
     <li v-for="stat in stats" :key="stat.label" class="abstract-stat">
-      <span v-if="stat.icon" class="abstract-stat__icon" aria-hidden="true">
+      <!-- <span v-if="stat.icon" class="abstract-stat__icon" aria-hidden="true">
         <v-icon :icon="stat.icon" size="22" />
+      </span> -->
+      <span v-if="stat.image" class="abstract-stat__icon" aria-hidden="true">
+        <v-img :src="stat.image" :alt="stat.label" />
       </span>
       <div class="abstract-stat__body">
         <div class="abstract-stat__headline">
@@ -20,6 +23,7 @@
 </template>
 
 <script>
+  const imagePath = import.meta.env.BASE_URL + 'images/oncref_manuscript/';
   /**
    * AbstractStats
    *
@@ -40,18 +44,21 @@
             value: 396,
             label: 'Clinically relevant agents',
             detail: 'Small molecules, protein degraders, and biologics',
+            image: imagePath + 'stat-icon-molecule.png',
             // icon: 'mdi-flask-outline',
           },
           {
             value: 891,
             label: 'Barcoded cancer cell lines',
             detail: 'Deeply characterized PRISM collection',
+            image: imagePath + 'stat-icon-cell.png',
             // icon: 'mdi-dna',
           },
           {
             value: 29,
             label: 'Tumor lineages',
             detail: 'Pan-cancer coverage in pooled screens',
+            image: imagePath + 'stat-icon-lineage.png',
             // icon: 'mdi-sitemap-outline',
           },
         ],
