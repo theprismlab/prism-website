@@ -112,7 +112,7 @@
           <h2 class="prism-text-headline-medium text-center">Explore the OncRef similarity map</h2>
         </app-container>
         <app-container wide>
-          <agent-explorer-side />
+          <agent-explorer />
         </app-container>
       </section>
 
@@ -139,7 +139,7 @@
 </template>
 
 <script>
-  import AgentExplorerSide from './manuscript/AgentExplorerSide.vue';
+  import AgentExplorer from './manuscript/AgentExplorer.vue';
   import AssayWorkflow from './manuscript/AssayWorkflow.vue';
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
@@ -152,7 +152,7 @@
   export default {
     name: 'OncologyReferenceManuscript',
     components: {
-      AgentExplorerSide,
+      AgentExplorer,
       ManuscriptFigures,
       ManuscriptFigureCarousel,
       // ManuscriptHeader,

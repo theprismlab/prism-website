@@ -54,10 +54,18 @@
 
       <section id="explorer">
         <app-container narrow>
-          <h2 class="prism-text-headline-medium text-center">Explore the OncRef similarity map</h2>
+          <h2 class="prism-text-headline-medium text-center">
+            Browse the Functional Similarity Map
+          </h2>
+          <p class="prism-text-body-large">
+            Each circle is one compound, positioned by the similarity of its pan-cancer response
+            profile (UMAP of viability correlations across the 891 cell lines). Open circles are
+            CRISPR gene knockouts overlaid on the same coordinate system — compounds that sit near a
+            gene tend to phenocopy its loss-of-function.
+          </p>
         </app-container>
         <app-container wide>
-          <agent-explorer-side />
+          <agent-explorer />
         </app-container>
       </section>
 
@@ -84,7 +92,7 @@
 </template>
 
 <script>
-  import AgentExplorerSide from './manuscript/AgentExplorerSide.vue';
+  import AgentExplorer from './manuscript/AgentExplorer.vue';
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
@@ -93,7 +101,7 @@
   export default {
     name: 'OncologyReferenceManuscript',
     components: {
-      AgentExplorerSide,
+      AgentExplorer,
       ManuscriptFigures,
       ManuscriptFigureCarousel,
       // ManuscriptHeader,

@@ -151,7 +151,9 @@
     width: 100%;
   }
 
-  /* Point labels drawn by ExtendedScatterPlot, with a white halo for legibility */
+  /* Point labels drawn by ExtendedScatterPlot, with a white halo for legibility.
+     The font sizes and weights here are mirrored in ExtendedScatterPlot.js,
+     which measures the labels to lay them out; keep the two in step. */
   .scatter-plot-host :deep(.scatter-plot__label) {
     font-size: 0.85em;
     fill: rgba(0, 0, 0, 0.82);
@@ -159,6 +161,12 @@
     stroke: #fff;
     stroke-width: 3px;
     stroke-linejoin: round;
+  }
+
+  /* Line from a label that was moved away from its point back to the point */
+  .scatter-plot-host :deep(.scatter-plot__label-line) {
+    stroke: rgba(0, 0, 0, 0.45);
+    stroke-width: 0.75;
   }
 
   /* The selected point's label: bolder and larger */
