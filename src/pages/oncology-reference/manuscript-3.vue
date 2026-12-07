@@ -1,6 +1,6 @@
 <template>
   <page>
-    <manuscript-header02 :showStats="true" />
+
 
     <!-- -------------------------------------------------------
       SECTION 
@@ -154,7 +154,7 @@
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptStoryCards from './manuscript/ManuscriptStoryCards.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
-  import ManuscriptHeader02 from './manuscript/ManuscriptHeader02.vue';
+
   import ManuscriptVignettes from './manuscript/ManuscriptVignettes.vue';
   import AgentParallelSets from './manuscript/AgentParallelSets.vue';
   import ManuscriptCard from './manuscript/ManuscriptCard.vue';
@@ -168,7 +168,7 @@
       AgentBreakdown,
       AgentExplorer,
       ManuscriptFigures,
-      ManuscriptHeader02,
+
       AssayWorkflow,
       ManuscriptStoryCards,
       ManuscriptStatCards,

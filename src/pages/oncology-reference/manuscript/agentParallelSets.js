@@ -23,6 +23,20 @@ export const AGENT_PARALLEL_SETS = {
 
   // Field that colors the ribbons when the card first renders
   defaultColorBy: 'PreviouslyScreened',
+  // Ribbon colors per "Color by" field: raw value -> color. A field left out
+  // (Class) keeps the chart's own category colors.
+  colors: {
+    // Novel agents in dark blue, previously screened ones recede in grey
+    PreviouslyScreened: { FALSE: '#104281', TRUE: '#9a9a9a' },
+    // One blue, darkening as the stage advances
+    HighestClinicalStage_summarized: {
+      Preclinical: '#b9d5f6',
+      'Phase I': '#86b6ef',
+      'Phase II': '#5598e7',
+      'Phase III': '#2a78d6',
+      Approved: '#104281',
+    },
+  },
   // Plot height in pixels
   height: 480,
   // Node width in pixels, wide enough to hold the labels drawn inside them
@@ -32,9 +46,9 @@ export const AGENT_PARALLEL_SETS = {
   // Node fill and outline
   nodeFill: '#fff',
   nodeStroke: '#000',
-  // Counts hidden for now: true brings back the counts in the tooltips (and in
-  // the node labels when labelPosition is 'outside')
-  showCounts: false,
+  // Counts in the tooltips (and in the node labels when labelPosition is
+  // 'outside'); false hides them
+  showCounts: true,
   // Merge ribbons that share a source, target and color, ordered to cross less
   bundleLinks: true,
   // Noun for the tooltip counts

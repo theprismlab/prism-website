@@ -93,6 +93,10 @@ const routes = [
     path: '/oncology-reference-3',
     component: () => import('@/pages/oncology-reference/manuscript-3.vue'),
   },
+  {
+    path: '/oncology-reference-keep',
+    component: () => import('@/pages/oncology-reference/manuscript-keep.vue'),
+  },
 
   {
     path: '/oncology-reference/nominations',

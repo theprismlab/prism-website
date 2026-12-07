@@ -23,7 +23,7 @@
         v-else
         :data="rows"
         :dimensions="config.dimensions"
-        :axis="{ color: { field: colorBy } }"
+        :axis="colorAxis"
         :height="config.height"
         :node-width="config.nodeWidth"
         :label-position="config.labelPosition"
@@ -67,6 +67,19 @@
       };
     },
     computed: {
+      // The chart's color axis: the selected field, with the config's colors
+      // for it (as the axis `domain` and `range`) when it lists any
+      colorAxis() {
+        const colors = this.config.colors?.[this.colorBy];
+        if (!colors) return { color: { field: this.colorBy } };
+        return {
+          color: {
+            field: this.colorBy,
+            domain: Object.keys(colors),
+            range: Object.values(colors),
+          },
+        };
+      },
       colorOptions() {
         return this.config.dimensions.map((d) => ({ field: d.field, label: d.title ?? d.field }));
       },

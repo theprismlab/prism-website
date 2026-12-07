@@ -40,6 +40,25 @@
         </app-container>
       </section>
 
+      <section id="dataset">
+        <app-container narrow>
+          <section-overline gradient>About the dataset</section-overline>
+          <h2 class="prism-text-headline-medium">A benchmark for oncology therapeutics</h2>
+          <p class="prism-text-body-large">
+            OncRef spans small molecules, protein degraders, and biologics including antibody-drug
+            conjugates. Of the 396 agents, 260 (66%) are not represented in other large-scale public
+            datasets.
+          </p>
+        </app-container>
+        <!-- The chart with the headline counts beside it; they stack below md -->
+        <app-container wide>
+          <div class="dataset-figure">
+            <agent-parallel-sets />
+            <manuscript-dataset-stats />
+          </div>
+        </app-container>
+      </section>
+
       <section id="composition">
         <app-container narrow>
           <h3 class="prism-text-headline-small">
@@ -93,6 +112,7 @@
 
 <script>
   import AgentExplorer from './manuscript/AgentExplorer.vue';
+  import ManuscriptDatasetStats from './manuscript/ManuscriptDatasetStats.vue';
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
@@ -102,6 +122,7 @@
     name: 'OncologyReferenceManuscript',
     components: {
       AgentExplorer,
+      ManuscriptDatasetStats,
       ManuscriptFigures,
       ManuscriptFigureCarousel,
       // ManuscriptHeader,
@@ -138,6 +159,20 @@
   /* The headline and stat cards share one container; keep their spacing */
   #overview .abstract-stats {
     margin-top: 2rem;
+  }
+
+  /* The parallel sets chart takes the room; the counts card is a fixed sidebar
+     as tall as the chart */
+  .dataset-figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 24px;
+  }
+  /* sm and down: the counts card moves under the chart */
+  @media (max-width: 960px) {
+    .dataset-figure {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   /* One compact row: text on the left, button on the right; stacks on small screens.

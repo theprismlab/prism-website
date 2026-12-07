@@ -145,7 +145,6 @@
   import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
   import ManuscriptStoryCards from './manuscript/ManuscriptStoryCards.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
-  // import ManuscriptHeader from './manuscript/ManuscriptHeader.vue';
   import ManuscriptVignettes from './manuscript/ManuscriptVignettes.vue';
   import AgentParallelSets from './manuscript/AgentParallelSets.vue';
 
@@ -155,7 +154,6 @@
       AgentExplorer,
       ManuscriptFigures,
       ManuscriptFigureCarousel,
-      // ManuscriptHeader,
       AssayWorkflow,
       ManuscriptStoryCards,
       ManuscriptStatCards,
