@@ -24,20 +24,35 @@
         <app-container>
           <manuscript-ingredients />
         </app-container>
+      </section>
+
+      <!-- Full-width tinted band, so the paper's figures read as their own stop -->
+      <section id="figures" class="manuscript-band">
+        <app-container narrow>
+          <h3 class="prism-text-headline-small">Figures from the manuscript</h3>
+          <p class="prism-text-body-medium mb-4">
+            Selected panels showing how the OncRef library is composed and how each agent's response
+            is linked to DepMap features.
+          </p>
+        </app-container>
         <app-container wide>
-          <agent-parallel-sets />
+          <manuscript-figure-carousel />
         </app-container>
       </section>
 
-      <section id="composition">
+      <section id="findings">
         <app-container narrow>
-          <h3 class="prism-text-headline-small">
-            OncRef composition and association with multiomic features
-          </h3>
+          <section-overline gradient>Selected findings</section-overline>
+          <h2 class="prism-text-headline-medium">
+            Mechanistic insights from pan-cancer response profiles
+          </h2>
+          <p class="prism-text-body-large">
+            OncRef goes beyond cataloging drug sensitivity, revealing on-target engagement,
+            unexpected polypharmacology, and shared off-target liabilities.
+          </p>
         </app-container>
-
         <app-container wide>
-          <manuscript-figure-carousel />
+          <manuscript-findings />
         </app-container>
       </section>
 
@@ -55,22 +70,6 @@
             at eight doses in triplicate, at a fraction of the cost of conventional single-line
             assays.
           </p>
-        </app-container>
-      </section>
-
-      <section id="findings">
-        <app-container narrow>
-          <section-overline gradient>Selected findings</section-overline>
-          <h2 class="prism-text-headline-medium">
-            Mechanistic insights from pan-cancer response profiles
-          </h2>
-          <p class="prism-text-body-large">
-            OncRef goes beyond cataloging drug sensitivity, revealing on-target engagement,
-            unexpected polypharmacology, and shared off-target liabilities.
-          </p>
-        </app-container>
-        <app-container wide>
-          <manuscript-findings />
         </app-container>
       </section>
 
@@ -92,9 +91,8 @@
 
       <section id="explorer">
         <app-container narrow>
-          <h2 class="prism-text-headline-medium text-center">
-            Browse the Functional Similarity Map
-          </h2>
+          <section-overline gradient>Compound explorer</section-overline>
+          <h2 class="prism-text-headline-medium">Browse the functional similarity map</h2>
           <p class="prism-text-body-large">
             Each circle is one compound, positioned by the similarity of its pan-cancer response
             profile (UMAP of viability correlations across the 891 cell lines). Open circles are
@@ -178,6 +176,12 @@
   .manuscript-body h2,
   .manuscript-body h3 {
     margin-bottom: 0.75rem;
+  }
+  /* A section on a full-bleed band: a very light grey gradient, with padding
+     so its content sits clear of the band's edges */
+  .manuscript-body > .manuscript-band {
+    padding: 48px 0;
+    background: linear-gradient(180deg, var(--v-grey-lighten-5), var(--v-grey-lighten-4));
   }
   /* The headline and stat cards share one container; keep their spacing */
   #overview .abstract-stats {
