@@ -158,8 +158,8 @@
   import ManuscriptVignettes from './manuscript/ManuscriptVignettes.vue';
   import AgentParallelSets from './manuscript/AgentParallelSets.vue';
   import ManuscriptCard from './manuscript/ManuscriptCard.vue';
-  import ManuscriptHeaderBasic from './manuscript/ManuscriptHeaderBasic.vue';
-  import Page from '@/components/Page.vue';
+
+
 
   export default {
     name: 'OncologyReferenceManuscript',
@@ -175,7 +175,7 @@
       ManuscriptVignettes,
       AgentParallelSets,
       ManuscriptCard,
-      ManuscriptHeaderBasic,
+
     },
     data() {
       return {

@@ -50,12 +50,12 @@
             datasets.
           </p>
         </app-container>
-        <!-- The chart with the headline counts beside it; they stack below md -->
         <app-container wide>
-          <div class="dataset-figure">
-            <agent-parallel-sets />
-            <manuscript-dataset-stats />
-          </div>
+          <agent-parallel-sets />
+        </app-container>
+        <!-- The same agents counted by field, as one condensed strip -->
+        <app-container wide>
+          <manuscript-dataset-breakdown />
         </app-container>
       </section>
 
@@ -112,7 +112,7 @@
 
 <script>
   import AgentExplorer from './manuscript/AgentExplorer.vue';
-  import ManuscriptDatasetStats from './manuscript/ManuscriptDatasetStats.vue';
+  import ManuscriptDatasetBreakdown from './manuscript/ManuscriptDatasetBreakdown.vue';
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
@@ -122,7 +122,7 @@
     name: 'OncologyReferenceManuscript',
     components: {
       AgentExplorer,
-      ManuscriptDatasetStats,
+      ManuscriptDatasetBreakdown,
       ManuscriptFigures,
       ManuscriptFigureCarousel,
       // ManuscriptHeader,
@@ -159,20 +159,6 @@
   /* The headline and stat cards share one container; keep their spacing */
   #overview .abstract-stats {
     margin-top: 2rem;
-  }
-
-  /* The parallel sets chart takes the room; the counts card is a fixed sidebar
-     as tall as the chart */
-  .dataset-figure {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 24px;
-  }
-  /* sm and down: the counts card moves under the chart */
-  @media (max-width: 960px) {
-    .dataset-figure {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   /* One compact row: text on the left, button on the right; stacks on small screens.
