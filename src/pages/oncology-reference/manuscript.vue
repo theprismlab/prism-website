@@ -114,12 +114,11 @@
           <p class="prism-text-body-large">
             OncRef goes beyond cataloging drug sensitivity. By correlating each agent's response
             profile with genome-wide CRISPR dependencies, the framework identifies on-target
-            engagement, unexpected polypharmacology, and shared off-target liabilities. Among the
-            findings: a clear evolution in KRAS G12C inhibitor selectivity, unannotated FLT3
-            activity across diverse chemical classes, drug efflux that limits degrader activity, a
-            previously uncharacterized TEAD1 inhibitor, and lysosomotropism as a recurrent
-            off-target effect.
+            engagement, unexpected polypharmacology, and shared off-target liabilities.
           </p>
+        </app-container>
+        <app-container wide>
+          <manuscript-findings />
         </app-container>
       </section>
 
@@ -182,6 +181,7 @@
 <script>
   import AgentExplorer from './manuscript/AgentExplorer.vue';
   import ManuscriptDatasetBreakdown from './manuscript/ManuscriptDatasetBreakdown.vue';
+  import ManuscriptFindings from './manuscript/ManuscriptFindings.vue';
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
@@ -192,6 +192,7 @@
     components: {
       AgentExplorer,
       ManuscriptDatasetBreakdown,
+      ManuscriptFindings,
       ManuscriptFigures,
       ManuscriptFigureCarousel,
       // ManuscriptHeader,

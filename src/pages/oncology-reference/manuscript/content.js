@@ -22,6 +22,37 @@ export const CASE_STUDIES = [
   },
 ];
 
+// The selected findings cards (ManuscriptFindings.vue): { tag, title, body }.
+// Each is meant to read at a glance, so keep `title` to one line and `body` to
+// one sentence; the paper has the detail.
+export const FINDINGS = [
+  {
+    tag: 'KRAS',
+    title: 'KRAS G12C inhibitors are growing more selective',
+    body: 'Adagrasib, garsorasib, sotorasib, and divarasib show increasing separation between G12C-mutant and wild-type cell lines.',
+  },
+  {
+    tag: 'Hidden targets',
+    title: 'Unannotated FLT3 activity across chemical classes',
+    body: 'FAK, TAK1, and CHEK1 inhibitors directly engage FLT3, a primary driver of acute myeloid leukemia.',
+  },
+  {
+    tag: 'Drug efflux',
+    title: 'Efflux pumps limit degrader activity',
+    body: 'High ABCB1 and ABCG2 expression blunts response; knocking out ABCB1 restored degradation of CDK9 and CDK12.',
+  },
+  {
+    tag: 'New activity',
+    title: 'A previously uncharacterized TEAD1 inhibitor',
+    body: 'BW-B70C, annotated as a 5-lipoxygenase inhibitor, clusters with TEAD inhibitors and blocks TEAD activity at submicromolar doses.',
+  },
+  {
+    tag: 'Off-target',
+    title: 'Lysosomotropism is a recurrent off-target effect',
+    body: 'The pan-KRAS inhibitor BI-2493 and eight other agents share a chloroquine-like profile and cause phospholipid accumulation.',
+  },
+];
+
 export const ASSAY_WORKFLOW = [
   {
     title: 'Pool',
