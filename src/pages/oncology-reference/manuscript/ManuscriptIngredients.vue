@@ -1,7 +1,13 @@
 <template>
   <div class="ingredients">
     <ol class="ingredients__cards">
-      <li v-for="item in items" :key="item.name" class="ingredient">
+      <li
+        v-for="item in items"
+        :key="item.name"
+        class="ingredient"
+        :class="{ 'ingredient--has-image': item.image }"
+        :style="item.image ? { '--ingredient-image': `url(${item.image})` } : null"
+      >
         <h3 class="ingredient__headline">
           <span class="ingredient__value prism-text-headline-large">{{ item.value }}</span>
           <span class="ingredient__name prism-text-title-medium">{{ item.name }}</span>
@@ -11,11 +17,11 @@
         </ul>
       </li>
     </ol>
-    <p class="ingredients__result prism-text-body-large">{{ result }}</p>
   </div>
 </template>
 
 <script>
+  const imagePath = import.meta.env.BASE_URL + 'images/oncref_manuscript/';
   /**
    * ManuscriptIngredients
    *
@@ -35,33 +41,30 @@
         items: [
           {
             value: 396,
-            name: 'therapeutic agents',
+            image: imagePath + 'stat-icon-molecule.png',
+            name: 'clinically relevant agents',
             points: [
+              'Small molecules, protein degraders, and biologics',
               '131 approved, 116 clinical, 149 preclinical',
               '260 (66%) new to large-scale public datasets',
             ],
           },
           {
             value: 891,
-            name: 'cancer cell lines',
-            points: [
-              '29 tumor lineages',
-              '349 lines added, with a focus on hematopoietic and pediatric cancers',
-            ],
+            image: imagePath + 'stat-icon-cell.png',
+            name: 'barcoded cancer cell lines',
+            points: ['29 tumor lineages', 'pan-cancer, hematopoietic and pediatric coverage'],
           },
           {
             // Marked "verify" in the draft text: confirm before publication
             value: '100k+',
-            name: 'feature associations per agent',
+            image: imagePath + 'stat-icon-features-2.png',
+            name: 'feature associations',
             points: [
-              'Drawn from DepMap CRISPR, RNAi, expression, mutation, copy number, and fusion data',
+              'DepMap features including CRISPR, RNAi, expression, mutation, copy number, and fusion data',
             ],
           },
         ],
-        result:
-          "Each agent's response across the cell lines is correlated with these features, " +
-          'revealing whether it acts through its intended target, a second target, or ' +
-          'something else entirely.',
       };
     },
   };
@@ -87,6 +90,29 @@
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   }
 
+  /* Image as a background layer in the card's top-right corner, over the
+     frosted fill and behind the text; same treatment as
+     .abstract-stat--has-image in ManuscriptStatCards. */
+  .ingredient--has-image {
+    --ingredient-image-size: 140px;
+    /* Negative offsets let the image bleed in from the corner */
+    --ingredient-image-x: -16px;
+    --ingredient-image-y: -16px;
+    padding-top: 50px;
+    background:
+      /* Scrim: clear at the top so the image reads, near-solid behind the text */
+      linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.55) 40%,
+        rgba(255, 255, 255, 0.92) 75%,
+        rgba(255, 255, 255, 0.96) 100%
+      ),
+      var(--ingredient-image) right var(--ingredient-image-x) top var(--ingredient-image-y) /
+        var(--ingredient-image-size) auto no-repeat,
+      rgba(255, 255, 255, 0.72);
+  }
+
   /* Gradient border on a masked pseudo-element, so the fill stays untinted */
   .ingredient::before {
     content: '';
@@ -106,15 +132,13 @@
     pointer-events: none;
   }
 
-  /* Figure and what it counts on one baseline, wrapping when the card is narrow */
+  /* Figure on its own line, what it counts beneath */
   .ingredient__headline {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
     margin: 0 0 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(29, 78, 216, 0.18);
   }
   .ingredient__value {
     font-variant-numeric: proportional-nums;

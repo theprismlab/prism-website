@@ -26,12 +26,11 @@
           </h2>
           <p class="prism-text-body-large">
             The rapid emergence of new cancer drugs and targets has outpaced the tools needed to
-            compare and characterize them. OncRef closes this gap. It profiles 396 therapeutics
-            across 891 cancer cell lines, including antibody-drug conjugates, targeted protein
-            degraders, and newly approved or clinical-stage inhibitors absent from earlier
-            large-scale screens. Paired with genome-wide CRISPR knockout screens, the data separate
-            on-target effects from polypharmacology and off-target activity, offering a systematic
-            template for interpreting drug-target relationships at scale.
+            compare and characterize them. OncRef closes this gap with a mechanistically diverse
+            library of small molecules, protein degraders, and antibody-drug conjugates, screened
+            across a broad panel of deeply characterized cancer cell lines. Comparing each agent's
+            pattern of response with the genetic and molecular features of those cell lines reveals
+            how it works.
           </p>
           <!-- The manuscript abstract, replaced by the overview above
           <h2 class="prism-text-headline-medium">Summary</h2>
@@ -52,20 +51,6 @@
             targets and modalities.
           </p>
           -->
-        </app-container>
-      </section>
-
-      <section id="dataset">
-        <app-container narrow>
-          <section-overline gradient>About the dataset</section-overline>
-          <h2 class="prism-text-headline-medium">A benchmark for oncology therapeutics</h2>
-          <p class="prism-text-body-large">
-            OncRef spans small molecules, protein degraders, and biologics including antibody-drug
-            conjugates. Of the 396 agents, 260 (66%) are not represented in other large-scale public
-            datasets. The collection prioritizes early-stage agents against emerging oncogenic
-            drivers and historically challenging targets, and includes multiple agents and
-            modalities per target where possible.
-          </p>
         </app-container>
         <!-- The resource's three parts: molecules, cell lines, features -->
         <app-container>
