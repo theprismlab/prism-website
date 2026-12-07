@@ -20,6 +20,20 @@
 
       <section id="summary">
         <app-container narrow>
+          <section-overline gradient>Overview</section-overline>
+          <h2 class="prism-text-headline-medium">
+            A systematic reference for comparing and characterizing cancer therapeutics
+          </h2>
+          <p class="prism-text-body-large">
+            The rapid emergence of new cancer drugs and targets has outpaced the tools needed to
+            compare and characterize them. OncRef closes this gap. It profiles 396 therapeutics
+            across 891 cancer cell lines, including antibody-drug conjugates, targeted protein
+            degraders, and newly approved or clinical-stage inhibitors absent from earlier
+            large-scale screens. Paired with genome-wide CRISPR knockout screens, the data separate
+            on-target effects from polypharmacology and off-target activity, offering a systematic
+            template for interpreting drug-target relationships at scale.
+          </p>
+          <!-- The manuscript abstract, replaced by the overview above
           <h2 class="prism-text-headline-medium">Summary</h2>
           <p class="prism-text-body-large">
             Transformative therapeutic approaches are emerging to address cancer complexity and
@@ -37,6 +51,7 @@
             benchmark for oncology therapeutics, providing a scalable framework for evaluating new
             targets and modalities.
           </p>
+          -->
         </app-container>
       </section>
 
@@ -47,7 +62,9 @@
           <p class="prism-text-body-large">
             OncRef spans small molecules, protein degraders, and biologics including antibody-drug
             conjugates. Of the 396 agents, 260 (66%) are not represented in other large-scale public
-            datasets.
+            datasets. The collection prioritizes early-stage agents against emerging oncogenic
+            drivers and historically challenging targets, and includes multiple agents and
+            modalities per target where possible.
           </p>
         </app-container>
         <app-container wide>
@@ -71,6 +88,41 @@
         </app-container>
       </section>
 
+      <section id="platform">
+        <app-container narrow>
+          <section-overline gradient>The underlying technology</section-overline>
+          <h2 class="prism-text-headline-medium">
+            The PRISM platform: multiplexed cancer drug screening at scale
+          </h2>
+          <p class="prism-text-body-large">
+            OncRef is built on PRISM (Profiling Relative Inhibition Simultaneously in Mixtures), a
+            high-throughput multiplexed viability screening platform developed at the Broad
+            Institute. PRISM introduces a unique DNA barcode into each cancer cell line, so pools of
+            approximately 25 lines can be screened together in a single well. Every agent is tested
+            at eight doses in triplicate, at a fraction of the cost of conventional single-line
+            assays.
+          </p>
+        </app-container>
+      </section>
+
+      <section id="findings">
+        <app-container narrow>
+          <section-overline gradient>Selected findings</section-overline>
+          <h2 class="prism-text-headline-medium">
+            Mechanistic insights from pan-cancer response profiles
+          </h2>
+          <p class="prism-text-body-large">
+            OncRef goes beyond cataloging drug sensitivity. By correlating each agent's response
+            profile with genome-wide CRISPR dependencies, the framework identifies on-target
+            engagement, unexpected polypharmacology, and shared off-target liabilities. Among the
+            findings: a clear evolution in KRAS G12C inhibitor selectivity, unannotated FLT3
+            activity across diverse chemical classes, drug efflux that limits degrader activity, a
+            previously uncharacterized TEAD1 inhibitor, and lysosomotropism as a recurrent
+            off-target effect.
+          </p>
+        </app-container>
+      </section>
+
       <section id="explorer">
         <app-container narrow>
           <h2 class="prism-text-headline-medium text-center">
@@ -85,6 +137,23 @@
         </app-container>
         <app-container wide>
           <agent-explorer />
+        </app-container>
+      </section>
+
+      <section id="implications">
+        <app-container narrow>
+          <section-overline gradient>Implications</section-overline>
+          <h2 class="prism-text-headline-medium">
+            A benchmark for preclinical evaluation of oncology therapeutics
+          </h2>
+          <p class="prism-text-body-large">
+            OncRef provides a rubric rather than a catalog. It shows whether a novel agent
+            phenocopies genetic inactivation of its intended target, how it compares with others in
+            the same target class, and whether its response is driven by a single target,
+            polypharmacology, or off-target effects. As the oncology pipeline takes on more complex
+            modalities such as degraders and biologics, OncRef offers a scalable framework for
+            translating target discovery into therapeutic implementation.
+          </p>
         </app-container>
       </section>
 
