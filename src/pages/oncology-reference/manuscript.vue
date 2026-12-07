@@ -6,19 +6,7 @@
          of its content: narrow for text, default for figures that need room,
          wide for the interactive explorer. -->
     <article class="manuscript-body">
-      <section id="overview">
-        <app-container narrow>
-          <h2 class="prism-text-headline-small my-10" style="text-align: center">
-            A pan-cancer reference of cancer therapeutics from the PRISM platform — 396 clinically
-            relevant agents screened across 891 barcoded cancer cell lines spanning 29 tumor
-            lineages, integrated with genome-wide CRISPR knockout profiles.
-          </h2>
-          <!-- Summary band: what the resource contains, separate from the citation -->
-          <manuscript-stat-cards />
-        </app-container>
-      </section>
-
-      <section id="summary">
+      <section id="overview" class="mt-6">
         <app-container narrow>
           <section-overline gradient>Overview</section-overline>
           <h2 class="prism-text-headline-medium">
@@ -26,11 +14,10 @@
           </h2>
           <p class="prism-text-body-large">
             The rapid emergence of new cancer drugs and targets has outpaced the tools needed to
-            compare and characterize them. OncRef closes this gap with a mechanistically diverse
-            library of small molecules, protein degraders, and antibody-drug conjugates, screened
-            across a broad panel of deeply characterized cancer cell lines. Comparing each agent's
-            pattern of response with the genetic and molecular features of those cell lines reveals
-            how it works.
+            compare and characterize them. OncRef closes this gap by screening a mechanistically
+            diverse library of therapeutics across a broad panel of deeply characterized cancer cell
+            lines, then comparing each agent's pattern of response with the genetic and molecular
+            features of those lines to reveal how it works.
           </p>
         </app-container>
         <!-- The resource's three parts: molecules, cell lines, features -->
