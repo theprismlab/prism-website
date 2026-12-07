@@ -32,25 +32,6 @@
             pattern of response with the genetic and molecular features of those cell lines reveals
             how it works.
           </p>
-          <!-- The manuscript abstract, replaced by the overview above
-          <h2 class="prism-text-headline-medium">Summary</h2>
-          <p class="prism-text-body-large">
-            Transformative therapeutic approaches are emerging to address cancer complexity and
-            heterogeneity, underscoring the need for systematic drug evaluation methodologies to
-            accelerate the translation to improved patient outcomes. Cell line profiling is a
-            powerful tool; however, mechanistic interpretation requires large-scale collections with
-            extensive molecular characterization. We screened the PRISM collection of 891 deeply
-            characterized barcoded cancer cell lines spanning 29 lineages with 396 clinically
-            relevant agents, encompassing small molecules, protein degraders, and biologics, to
-            generate an Oncology Reference (OncRef) resource. Most molecules produced effects
-            consistent with modulation of their annotated targets. Beyond primary target
-            characterization, we develop a new framework to quantify specificity, selectivity,
-            on-target polypharmacology, and non-target effects, identifying unintended targets and
-            mediators of toxicity modulating cellular response. This resource establishes a
-            benchmark for oncology therapeutics, providing a scalable framework for evaluating new
-            targets and modalities.
-          </p>
-          -->
         </app-container>
         <!-- The resource's three parts: molecules, cell lines, features -->
         <app-container>
@@ -58,10 +39,6 @@
         </app-container>
         <app-container wide>
           <agent-parallel-sets />
-        </app-container>
-        <!-- The same agents counted by field, as one condensed strip -->
-        <app-container wide>
-          <manuscript-dataset-breakdown />
         </app-container>
       </section>
 
