@@ -67,6 +67,10 @@
             modalities per target where possible.
           </p>
         </app-container>
+        <!-- The resource's three parts: molecules, cell lines, features -->
+        <app-container>
+          <manuscript-ingredients />
+        </app-container>
         <app-container wide>
           <agent-parallel-sets />
         </app-container>
@@ -181,6 +185,7 @@
 <script>
   import AgentExplorer from './manuscript/AgentExplorer.vue';
   import ManuscriptDatasetBreakdown from './manuscript/ManuscriptDatasetBreakdown.vue';
+  import ManuscriptIngredients from './manuscript/ManuscriptIngredients.vue';
   import ManuscriptFindings from './manuscript/ManuscriptFindings.vue';
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
@@ -192,6 +197,7 @@
     components: {
       AgentExplorer,
       ManuscriptDatasetBreakdown,
+      ManuscriptIngredients,
       ManuscriptFindings,
       ManuscriptFigures,
       ManuscriptFigureCarousel,
