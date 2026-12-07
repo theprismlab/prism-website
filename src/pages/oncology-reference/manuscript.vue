@@ -65,13 +65,28 @@
             Mechanistic insights from pan-cancer response profiles
           </h2>
           <p class="prism-text-body-large">
-            OncRef goes beyond cataloging drug sensitivity. By correlating each agent's response
-            profile with genome-wide CRISPR dependencies, the framework identifies on-target
-            engagement, unexpected polypharmacology, and shared off-target liabilities.
+            OncRef goes beyond cataloging drug sensitivity, revealing on-target engagement,
+            unexpected polypharmacology, and shared off-target liabilities.
           </p>
         </app-container>
         <app-container wide>
           <manuscript-findings />
+        </app-container>
+      </section>
+
+      <section id="implications">
+        <app-container narrow>
+          <section-overline gradient>Implications</section-overline>
+          <h2 class="prism-text-headline-medium">
+            A benchmark for preclinical evaluation of oncology therapeutics
+          </h2>
+          <p class="prism-text-body-large">
+            OncRef provides a rubric rather than a catalog: it shows how closely a new agent mimics
+            the loss of its intended target and how it compares with others in its class. As the
+            oncology pipeline takes on more complex modalities such as degraders and biologics, it
+            offers a scalable framework for translating target discovery into therapeutic
+            implementation.
+          </p>
         </app-container>
       </section>
 
@@ -89,23 +104,6 @@
         </app-container>
         <app-container wide>
           <agent-explorer />
-        </app-container>
-      </section>
-
-      <section id="implications">
-        <app-container narrow>
-          <section-overline gradient>Implications</section-overline>
-          <h2 class="prism-text-headline-medium">
-            A benchmark for preclinical evaluation of oncology therapeutics
-          </h2>
-          <p class="prism-text-body-large">
-            OncRef provides a rubric rather than a catalog. It shows whether a novel agent
-            phenocopies genetic inactivation of its intended target, how it compares with others in
-            the same target class, and whether its response is driven by a single target,
-            polypharmacology, or off-target effects. As the oncology pipeline takes on more complex
-            modalities such as degraders and biologics, OncRef offers a scalable framework for
-            translating target discovery into therapeutic implementation.
-          </p>
         </app-container>
       </section>
 
