@@ -96,7 +96,6 @@
   import ManuscriptFigures from './manuscript/ManuscriptFigures.vue';
   import ManuscriptFigureCarousel from './manuscript/ManuscriptFigureCarousel.vue';
   import ManuscriptStatCards from './manuscript/ManuscriptStatCards.vue';
-  // import ManuscriptHeader from './manuscript/ManuscriptHeader.vue';
 
   export default {
     name: 'OncologyReferenceManuscript',
@@ -104,7 +103,6 @@
       AgentExplorer,
       ManuscriptFigures,
       ManuscriptFigureCarousel,
-      // ManuscriptHeader,
       ManuscriptStatCards,
     },
   };
