@@ -1,0 +1,63 @@
+{
+  "name": "submissionMessage",
+  "request": {
+    "method": "GET",
+    "url": "https://lb4-api.theprismlab.org/api/prism_submission_window_message",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      "user_key": "3d1e048269e39d8264e43ed6134cd14a"
+    },
+    "body": null
+  },
+  "response": [
+    {
+      "id": 1,
+      "submission_type": "MTS",
+      "message": "The submission window for MTS034 is closed.\n",
+      "status": "CLOSE",
+      "date_created": "2024-10-08T17:49:50.000Z",
+      "date_updated": "2026-11-24T16:17:33.000Z"
+    },
+    {
+      "id": 2,
+      "submission_type": "CPS",
+      "message": "The submission window for CPS017 is closed.\n\n",
+      "status": "CLOSE",
+      "date_created": "2024-10-08T17:49:50.000Z",
+      "date_updated": "2026-11-24T16:17:24.000Z"
+    },
+    {
+      "id": 3,
+      "submission_type": "APS",
+      "message": "The submission window for APS009 is closed. The next APS screen will open in May 2027.",
+      "status": "CLOSE",
+      "date_created": "2024-10-08T17:49:50.000Z",
+      "date_updated": "2026-09-18T17:02:49.000Z"
+    },
+    {
+      "id": 4,
+      "submission_type": "EPS",
+      "message": "The EPS009 screen has reached capacity. The next EPS screen is expected to be in February/March 2027.",
+      "status": "CLOSE",
+      "date_created": "2024-10-08T17:49:50.000Z",
+      "date_updated": "2026-11-12T15:14:55.000Z"
+    },
+    {
+      "id": 5,
+      "submission_type": "MTS_SEQ",
+      "message": "The submission window for MTS034 is closed.",
+      "status": "CLOSE",
+      "date_created": "2025-05-22T18:58:35.000Z",
+      "date_updated": "2026-11-24T16:18:17.000Z"
+    },
+    {
+      "id": 6,
+      "submission_type": "AIR",
+      "message": "The submission window for AIR003 is closed. The next AIR screen will open in May 2027.",
+      "status": "CLOSE",
+      "date_created": "2025-11-18T18:06:29.000Z",
+      "date_updated": "2026-09-18T17:02:57.000Z"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "screenInfo",
+  "request": {
+    "method": "GET",
+    "url": "https://lb4-api.theprismlab.org/api/prism_screens/submission-screen-info",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      "user_key": "3d1e048269e39d8264e43ed6134cd14a"
+    },
+    "body": null
+  },
+  "error": {
+    "message": "Request failed with status code 403",
+    "status": 403,
+    "url": "https://lb4-api.theprismlab.org/api/prism_screens/submission-screen-info",
+    "body": {
+      "error": {
+        "statusCode": 403,
+        "name": "ForbiddenError",
+        "message": "You don't have access to this resource."
+      }
+    }
+  }
+}

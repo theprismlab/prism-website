@@ -1,0 +1,23 @@
+{
+  "name": "submissionMessageMTS",
+  "request": {
+    "method": "GET",
+    "url": "https://lb4-api.theprismlab.org/api/prism_submission_window_message?filter={\"where\":{\"submission_type\":\"MTS\"}}",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      "user_key": "3d1e048269e39d8264e43ed6134cd14a"
+    },
+    "body": null
+  },
+  "response": [
+    {
+      "id": 1,
+      "submission_type": "MTS",
+      "message": "The submission window for MTS034 is closed.\n",
+      "status": "CLOSE",
+      "date_created": "2024-10-08T17:49:50.000Z",
+      "date_updated": "2026-11-24T16:17:33.000Z"
+    }
+  ]
+}

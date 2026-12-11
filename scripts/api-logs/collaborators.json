@@ -1,0 +1,263 @@
+{
+  "name": "collaborators",
+  "request": {
+    "method": "GET",
+    "url": "https://lb4-api.theprismlab.org/api/mts_institutions",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      "user_key": "3d1e048269e39d8264e43ed6134cd14a"
+    },
+    "body": null
+  },
+  "response": [
+    {
+      "id": 1,
+      "name": "Dana Farber Cancer Institute",
+      "collaboration_type": "NFP",
+      "description": "",
+      "date_created": "2022-04-25T19:20:55.000Z",
+      "date_updated": "2022-04-25T19:20:55.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Harvard University",
+      "collaboration_type": "NFP",
+      "description": "",
+      "date_created": "2022-04-25T19:20:55.000Z",
+      "date_updated": "2022-04-25T19:20:55.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Massachusetts Institute of Technology",
+      "collaboration_type": "NFP",
+      "description": "",
+      "date_created": "2022-04-25T19:20:56.000Z",
+      "date_updated": "2022-04-25T19:20:56.000Z"
+    },
+    {
+      "id": 4,
+      "name": "Massachusetts General Hospital",
+      "collaboration_type": "NFP",
+      "description": "",
+      "date_created": "2022-04-25T19:20:56.000Z",
+      "date_updated": "2022-04-25T19:20:56.000Z"
+    },
+    {
+      "id": 25,
+      "name": "Broad Institute of MIT and Harvard",
+      "collaboration_type": "NFP",
+      "description": "",
+      "date_created": "2022-04-25T19:21:00.000Z",
+      "date_updated": "2022-04-25T19:21:00.000Z"
+    },
+    {
+      "id": 28,
+      "name": "Other please specify",
+      "collaboration_type": "NFP",
+      "description": "Other please specify",
+      "date_created": "2022-05-26T22:55:20.000Z",
+      "date_updated": "2022-05-26T22:55:20.000Z"
+    },
+    {
+      "id": 29,
+      "name": "Boston Children's Hospital",
+      "collaboration_type": "NFP",
+      "description": null,
+      "date_created": "2022-08-09T00:14:00.000Z",
+      "date_updated": "2022-08-09T00:14:00.000Z"
+    },
+    {
+      "id": 30,
+      "name": "Abbvie",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:24:00.000Z",
+      "date_updated": "2022-08-10T18:24:00.000Z"
+    },
+    {
+      "id": 31,
+      "name": "Amgen",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:24:09.000Z",
+      "date_updated": "2022-08-10T18:24:09.000Z"
+    },
+    {
+      "id": 33,
+      "name": "Bayer",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:24:31.000Z",
+      "date_updated": "2022-08-10T18:24:31.000Z"
+    },
+    {
+      "id": 34,
+      "name": "Bristol Myers Squibb",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:24:46.000Z",
+      "date_updated": "2022-08-10T18:24:46.000Z"
+    },
+    {
+      "id": 35,
+      "name": "Boehringer Ingelheim",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:24:56.000Z",
+      "date_updated": "2022-08-10T18:24:56.000Z"
+    },
+    {
+      "id": 37,
+      "name": "Genentech",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:25:30.000Z",
+      "date_updated": "2022-08-10T18:25:30.000Z"
+    },
+    {
+      "id": 38,
+      "name": "GSK",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:25:40.000Z",
+      "date_updated": "2022-08-10T18:25:40.000Z"
+    },
+    {
+      "id": 39,
+      "name": "Ideaya Biosciences",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:26:03.000Z",
+      "date_updated": "2022-08-10T18:26:03.000Z"
+    },
+    {
+      "id": 40,
+      "name": "Incyte",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:26:12.000Z",
+      "date_updated": "2022-08-10T18:26:12.000Z"
+    },
+    {
+      "id": 41,
+      "name": "Janssen",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:26:21.000Z",
+      "date_updated": "2022-08-10T18:26:21.000Z"
+    },
+    {
+      "id": 43,
+      "name": "Merck",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:26:43.000Z",
+      "date_updated": "2022-08-10T18:26:43.000Z"
+    },
+    {
+      "id": 45,
+      "name": "Pfizer",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:27:02.000Z",
+      "date_updated": "2022-08-10T18:27:02.000Z"
+    },
+    {
+      "id": 47,
+      "name": "Servier",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2022-08-10T18:27:21.000Z",
+      "date_updated": "2022-08-10T18:27:21.000Z"
+    },
+    {
+      "id": 50,
+      "name": "Exelixis",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2023-09-25T23:20:12.000Z",
+      "date_updated": "2023-09-25T23:20:12.000Z"
+    },
+    {
+      "id": 51,
+      "name": "Beth Israel Deaconess Medical Center",
+      "collaboration_type": "NFP",
+      "description": null,
+      "date_created": "2024-01-05T18:24:18.000Z",
+      "date_updated": "2024-01-05T18:24:18.000Z"
+    },
+    {
+      "id": 52,
+      "name": "Brigham and Women's Hospital",
+      "collaboration_type": "NFP",
+      "description": null,
+      "date_created": "2024-01-05T18:24:32.000Z",
+      "date_updated": "2024-01-05T18:24:32.000Z"
+    },
+    {
+      "id": 53,
+      "name": "Deciphera",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2025-07-11T20:08:15.000Z",
+      "date_updated": "2025-07-11T20:08:15.000Z"
+    },
+    {
+      "id": 54,
+      "name": "Novartis",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2025-07-11T20:09:14.000Z",
+      "date_updated": "2025-07-11T20:09:14.000Z"
+    },
+    {
+      "id": 55,
+      "name": "Revolution Medicines",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2025-07-11T20:09:41.000Z",
+      "date_updated": "2025-07-11T20:09:41.000Z"
+    },
+    {
+      "id": 56,
+      "name": "Takeda",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2025-07-11T20:09:57.000Z",
+      "date_updated": "2025-07-11T20:09:57.000Z"
+    },
+    {
+      "id": 57,
+      "name": "Eli Lilly",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2026-01-13T17:14:37.000Z",
+      "date_updated": "2026-01-13T17:14:37.000Z"
+    },
+    {
+      "id": 58,
+      "name": "Gilead Sciences",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2026-01-13T17:15:38.000Z",
+      "date_updated": "2026-01-13T17:15:38.000Z"
+    },
+    {
+      "id": 59,
+      "name": "Pierre Fabre",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2026-01-13T17:16:20.000Z",
+      "date_updated": "2026-01-13T17:16:20.000Z"
+    },
+    {
+      "id": 60,
+      "name": "Roche",
+      "collaboration_type": "DMC",
+      "description": null,
+      "date_created": "2026-01-13T17:16:30.000Z",
+      "date_updated": "2026-01-13T17:16:30.000Z"
+    }
+  ]
+}
