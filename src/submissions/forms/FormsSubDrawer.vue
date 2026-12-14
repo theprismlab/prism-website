@@ -29,7 +29,7 @@
     </div>
     <div v-if="screenType" class="submissions-nav-cta-container">
       <v-btn
-        :to="`/submissions/instructions/${screenType}`"
+        :to="`/submission-hub/instructions/${screenType}`"
         variant="outlined"
         color="primary-base"
         block

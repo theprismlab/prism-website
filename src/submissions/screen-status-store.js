@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { getSubbmissionScreenInfo, stripSeqSuffix } from '@/utils/api.js';
+import { getSubmissionScreenInfo, stripSeqSuffix } from '@/utils/api.js';
 import { loadableState, loadableActions } from './loadable.js';
 
 // Single source of truth for "what do we know about a submission type," keyed by screen_type
@@ -75,7 +75,7 @@ export const useScreenStatusStore = defineStore('screenStatus', {
     },
   },
   actions: loadableActions(async function (apiUrl) {
-    const data = await getSubbmissionScreenInfo(apiUrl);
+    const data = await getSubmissionScreenInfo(apiUrl);
     const map = {};
     // Response is now an object keyed by screen_type (e.g. { AIR: {...}, MTS: {...} }),
     // rather than an array of rows carrying their own submission_type field.
