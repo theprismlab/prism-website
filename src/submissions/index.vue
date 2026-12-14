@@ -10,7 +10,7 @@
             screens.
           </p>
 
-          <h2 class="prism-text-display-small">Screening Schedule 2026</h2>
+          <h2 class="prism-text-display-small">Screening Schedule 2027</h2>
           <v-data-table
             :headers="headers"
             :items="schedule"
@@ -19,18 +19,17 @@
             class="mt-4"
             id="submission-hub__schedule-table"
           >
+            <template #item.screens="{ item }">
+              <template v-for="(screen, i) in item.screens" :key="screen.screen_name">
+                <router-link v-if="screen.open" :to="formRoute(screen)">{{
+                  screen.screen_name
+                }}</router-link>
+                <span v-else>{{ screen.screen_name }}</span>
+                <span v-if="i < item.screens.length - 1">, </span>
+              </template>
+            </template>
             <template #item.status="{ item }">
-              <v-chip
-                :to="
-                  item.status === 'OPEN'
-                    ? `/submission-hub/forms/${item.screen_type}/${item.screen_name}`
-                    : undefined
-                "
-                :color="item.statusMeta.color"
-                size="small"
-                variant="flat"
-                :append-icon="item.status === 'OPEN' ? 'mdi-arrow-top-right' : ''"
-              >
+              <v-chip :color="item.statusMeta.color" size="small" variant="flat">
                 {{ item.statusMeta.label }}
               </v-chip>
             </template>
@@ -101,7 +100,7 @@
 
 <script>
   import { ASSAYS } from '@/utils/assays';
-  import { enrichedSchedule, FIELD_LABELS, TABLE_FIELD_KEYS } from './schedule.js';
+  import { enrichedSchedule, formRoute, FIELD_LABELS, TABLE_FIELD_KEYS } from './schedule.js';
   import { useScreenStatusStore } from './screen-status-store.js';
 
   export default {
@@ -124,12 +123,16 @@
         ],
       };
     },
+    methods: {
+      formRoute,
+    },
     computed: {
       schedule() {
         // Reuses the same identity-AND-accessibility check the rest of the app uses (form
         // validation, nav drawers) instead of a separate ad-hoc active-name check, so a
-        // SCHEDULE entry only overrides to OPEN when it's both the type's current screen and
-        // that type's submission window is actually OPEN per prism_submission_window_message.
+        // screen only counts as open (row shows OPEN, name links to the form) when it's both
+        // the type's current screen and that type's submission window is actually OPEN per
+        // prism_submission_window_message.
         return enrichedSchedule(this.screenStatusStore.screenRouteStateFor);
       },
     },
