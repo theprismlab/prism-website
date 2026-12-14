@@ -11,29 +11,7 @@
           </p>
 
           <h2 class="prism-text-display-small">Screening Schedule 2027</h2>
-          <v-data-table
-            :headers="headers"
-            :items="schedule"
-            :items-per-page="-1"
-            hide-default-footer
-            class="mt-4"
-            id="submission-hub__schedule-table"
-          >
-            <template #item.screens="{ item }">
-              <template v-for="(screen, i) in item.screens" :key="screen.screen_name">
-                <router-link v-if="screen.open" :to="formRoute(screen)">{{
-                  screen.screen_name
-                }}</router-link>
-                <span v-else>{{ screen.screen_name }}</span>
-                <span v-if="i < item.screens.length - 1">, </span>
-              </template>
-            </template>
-            <template #item.status="{ item }">
-              <v-chip :color="item.statusMeta.color" size="small" variant="flat">
-                {{ item.statusMeta.label }}
-              </v-chip>
-            </template>
-          </v-data-table>
+          <schedule-table class="mt-4" />
         </div>
 
         <aside class="hub-layout__sidebar hub-content">
@@ -100,21 +78,13 @@
 
 <script>
   import { ASSAYS } from '@/utils/assays';
-  import { enrichedSchedule, formRoute, FIELD_LABELS, TABLE_FIELD_KEYS } from './schedule.js';
-  import { useScreenStatusStore } from './screen-status-store.js';
+  import ScheduleTable from './ScheduleTable.vue';
 
   export default {
     name: 'SubmissionsOverview',
-    setup() {
-      return { screenStatusStore: useScreenStatusStore() };
-    },
+    components: { ScheduleTable },
     data() {
       return {
-        headers: TABLE_FIELD_KEYS.map((key) => ({
-          title: FIELD_LABELS[key],
-          key,
-          sortable: false,
-        })),
         assays: ASSAYS,
         participationSteps: [
           'Complete a submission form',
@@ -122,22 +92,6 @@
           'Ship your compounds to our lab',
         ],
       };
-    },
-    methods: {
-      formRoute,
-    },
-    computed: {
-      schedule() {
-        // Reuses the same identity-AND-accessibility check the rest of the app uses (form
-        // validation, nav drawers) instead of a separate ad-hoc active-name check, so a
-        // screen only counts as open (row shows OPEN, name links to the form) when it's both
-        // the type's current screen and that type's submission window is actually OPEN per
-        // prism_submission_window_message.
-        return enrichedSchedule(this.screenStatusStore.screenRouteStateFor);
-      },
-    },
-    mounted() {
-      this.screenStatusStore.load(import.meta.env.VITE_API_URL);
     },
   };
 </script>
@@ -257,58 +211,5 @@
     text-transform: none;
     letter-spacing: 0.01em;
     font-weight: 500;
-  }
-
-  /* ── Schedule table ─────────────────────────────────────────────── */
-  #submission-hub__schedule-table {
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 6px;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  }
-
-  #submission-hub__schedule-table thead,
-  #submission-hub__schedule-table .v-data-table__thead {
-    background: rgba(0, 0, 0, 0.015);
-  }
-
-  #submission-hub__schedule-table thead tr {
-    border-bottom: 2px solid rgba(0, 0, 0, 0.12);
-  }
-
-  #submission-hub__schedule-table thead th,
-  #submission-hub__schedule-table .v-data-table__th {
-    font-size: 0.75rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.06em;
-    color: rgba(0, 0, 0, 0.6) !important;
-    height: 48px !important;
-    vertical-align: middle !important;
-    background: rgba(0, 0, 0, 0.015);
-  }
-
-  #submission-hub__schedule-table tbody td,
-  #submission-hub__schedule-table .v-data-table__td {
-    font-size: 0.875rem;
-    color: rgba(0, 0, 0, 0.82);
-    height: 56px !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
-  }
-
-  #submission-hub__schedule-table tbody td:first-child,
-  #submission-hub__schedule-table .v-data-table__td:first-child {
-    font-weight: 600;
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  #submission-hub__schedule-table tbody tr:nth-child(even) > td,
-  #submission-hub__schedule-table tbody tr:nth-child(even) > .v-data-table__td {
-    background: rgba(0, 0, 0, 0.015);
-  }
-
-  #submission-hub__schedule-table tbody tr:last-child > td,
-  #submission-hub__schedule-table tbody tr:last-child > .v-data-table__td {
-    border-bottom: 0 !important;
   }
 </style>
