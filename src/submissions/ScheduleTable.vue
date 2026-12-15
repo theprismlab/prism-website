@@ -11,8 +11,12 @@
         <router-link
           v-if="screen.windowOpen"
           :to="`/submission-hub/forms/${screen.screenType}/${screen.screenName}`"
-          >{{ screen.screenName }}</router-link
-        >
+          >{{ screen.screenName
+          }}<v-icon
+            icon="mdi-open-in-new"
+            size="x-small"
+            style="margin-left: 1px; vertical-align: baseline; font-size: 0.85em"
+        /></router-link>
         <span v-else>{{ screen.screenName }}</span>
         <span v-if="i < item.screens.length - 1">, </span>
       </template>
