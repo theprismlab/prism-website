@@ -5,18 +5,23 @@ import { useSubmissionWindowStore } from '@/submissions/submission-window-store.
 const submissionsLayout = 'submissions';
 
 // Guard for routes with a :screenType (instructions and forms). Redirects to the canonical
-// casing, then to the section's `not-found` page if the API doesn't know the type. Pages behind
-// it can trust their :screenType. If the API fails we can't check, so the page is shown anyway.
-async function checkScreenType(to) {
+// casing, then to the section's `not-found` page if the API doesn't know the type or, on the
+// form, if :screenName isn't the type's current screen. Pages behind it can trust both params.
+// If the API fails we can't check, so the page is shown anyway.
+async function checkScreenRoute(to) {
   const canonical = upperCaseScreenParams(to);
   if (canonical !== true) return canonical;
+  const { screenType, screenName } = to.params;
   const windowStore = useSubmissionWindowStore();
   await windowStore.load(import.meta.env.VITE_API_URL);
-  if (!windowStore.loaded || windowStore.knowsType(to.params.screenType)) return true;
+  if (!windowStore.loaded) return true;
+  const typeOk = windowStore.knowsType(screenType);
+  const nameOk = !screenName || windowStore.currentScreenFor(screenType)?.name === screenName;
+  if (typeOk && nameOk) return true;
   const section = to.path.split('/')[2]; // 'instructions' or 'forms'
   return {
     path: `/submission-hub/${section}/not-found`,
-    query: { screenType: to.params.screenType },
+    query: screenName ? { screenType, screenName } : { screenType },
     replace: true,
   };
 }
@@ -163,7 +168,7 @@ const routes = [
     },
   },
   {
-    // Where checkScreenType sends an unknown type. The "pick a screen" page, with a notice.
+    // Where checkScreenRoute sends an unknown type. The "pick a screen" page, with a notice.
     path: '/submission-hub/instructions/not-found',
     component: () => import('@/submissions/instructions/index.vue'),
     meta: { layout: submissionsLayout },
@@ -177,7 +182,7 @@ const routes = [
     // One page for every instructions PDF; :document picks which (see pdf-page.vue).
     path: '/submission-hub/instructions/:screenType/:document(test-agent|shipping)',
     component: () => import('@/submissions/instructions/pdf-page.vue'),
-    beforeEnter: checkScreenType,
+    beforeEnter: checkScreenRoute,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [
@@ -204,7 +209,7 @@ const routes = [
   {
     path: '/submission-hub/forms/:screenType/:screenName',
     component: () => import('@/submissions/forms/screen-type.vue'),
-    beforeEnter: checkScreenType,
+    beforeEnter: checkScreenRoute,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [

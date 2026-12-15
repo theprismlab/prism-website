@@ -28,7 +28,7 @@ layout ([src/layouts/submissions.vue](../layouts/submissions.vue)) and the API h
 | `/submission-hub/instructions/not-found` | [instructions/index.vue](instructions/index.vue) | Same as the index, plus a "not a valid screen type" notice |
 | `/submission-hub/forms` | [forms/index.vue](forms/index.vue) | Prompt to pick a screen type |
 | `/submission-hub/forms/:screenType/:screenName` | [forms/screen-type.vue](forms/screen-type.vue) | The submission form for one screen |
-| `/submission-hub/forms/not-found` | [forms/index.vue](forms/index.vue) | Same as the index, plus a "not a valid screen type" notice |
+| `/submission-hub/forms/not-found` | [forms/index.vue](forms/index.vue) | Same as the index, plus a "not a valid screen type" or "not associated with" notice |
 | `/submission-hub/quote-and-po` | [quote-and-po.vue](quote-and-po.vue) | How to view and fund a quote in the Broad Quote Portal |
 
 Redirects: `/submission-hub` goes to the overview, `/submission-hub/instructions/:screenType`
@@ -65,31 +65,28 @@ fetch failed (the select shows "Error: unable to load screens" beneath it). Pick
 On forms pages each option also shows the type's current screen name and its submission window
 status (teal OPEN, orange MAX CAPACITY, red CLOSED).
 
-A type shows as selected when:
-
-- on an instructions page, always (the router has already checked the type; see below);
-- on a forms page, the URL's `:screenName` is the type's current screen. This holds even when
-  its window is closed, because the page itself shows the closed message. Until the store has
-  loaded, the type stays selected.
-
-When the URL has no type (the index and `not-found` pages) the dropdown opens by itself.
+The URL's type always shows as selected: the router has already checked it, and on the form the
+screen name too (see below). A closed window doesn't matter here: a closed screen stays selected,
+because the page itself shows the closed message. When the URL has no type (the index and
+`not-found` pages) the dropdown opens by itself.
 
 ### Screen URLs
 
-Every route with a `:screenType` runs `checkScreenType` in
+Every route with a `:screenType` runs `checkScreenRoute` in
 [src/router/index.js](../router/index.js) before the page renders. It:
 
 1. redirects to upper case (`MTS`, `MTS035`), so the pages use the params as-is, as keys and in
    links, without normalizing them;
-2. waits for the submission window store to load, and if the API doesn't know the type,
-   redirects to the section's `not-found` page (`/submission-hub/instructions/not-found` or
-   `/submission-hub/forms/not-found`) with the bad type in `?screenType=`. That page is the
-   section's index with a notice ([ScreenNotFound.vue](ScreenNotFound.vue)) and the dropdown
-   open.
+2. waits for the submission window store to load, and redirects to the section's `not-found`
+   page (`/submission-hub/instructions/not-found` or `/submission-hub/forms/not-found`) if the
+   API doesn't know the type or, on the form, if `:screenName` isn't the type's current screen.
+   The bad values go along in `?screenType=` and `?screenName=`. That page is the section's
+   index with a notice saying what wasn't found ([ScreenNotFound.vue](ScreenNotFound.vue)) and
+   the dropdown open.
 
-If the API fails, the type can't be checked and the page is shown anyway: the instructions still
-work, and the form shows its load error. Pages behind the guard can therefore trust their type,
-and only the form has a gate of its own (for the screen name and window).
+If the API fails, nothing can be checked and the page is shown anyway: the instructions still
+work, and the form shows its load error. Pages behind the guard can therefore trust their params,
+and only the form has a gate of its own, for the submission window.
 
 ## Submission window status
 
@@ -125,7 +122,7 @@ answers questions about it.
 | `types` | The current screen for each type, keyed by uppercase type. |
 | `loaded`, `error` | Whether the fetch finished, and the error message if it failed. |
 | `screenTypes` | Every type the API returned, in the API's order. Empty until loaded. |
-| `knowsType(screenType)` | Whether the API returned the type. `false` until loaded. Used by the router's `checkScreenType`. |
+| `knowsType(screenType)` | Whether the API returned the type. `false` until loaded. Used by the router's `checkScreenRoute`. |
 | `currentScreenFor(screenType)` | The type's current screen `{ name, windowStatus, windowMessage }`, or `null`. |
 | `isWindowOpen(screenName, screenType)` | `true` when the screen is its type's current screen and its `windowStatus` is `OPEN`. The single rule for "open"; see below. |
 | `screenRouteState(screenName, screenType)` | For the form (`:screenType/:screenName`): is it the type's current screen, and is its window open? |
@@ -136,10 +133,11 @@ answers questions about it.
 |---|---|---|
 | `'loading'` | The fetch hasn't finished. | `null` |
 | `'valid'` | The check passes. | `null` |
-| `'invalid'` | Wrong screen name for the type, closed window, or the fetch failed. | Text to show the user. For a closed window this is the API's own message. |
+| `'invalid'` | Closed window, or the fetch failed. | Text to show the user. For a closed window this is the API's own message. |
 
 A failed fetch isn't retried: `screenRouteState` then returns `'invalid'` with a message asking
-the user to refresh the page.
+the user to refresh the page. It doesn't check the type or screen name; the router did that
+before the page rendered (see [Screen URLs](#screen-urls)).
 
 ### Gating the form: [ScreenGate.vue](ScreenGate.vue)
 

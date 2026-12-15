@@ -101,21 +101,12 @@
           }),
         );
       },
-      // The URL's type has already been checked by the router (checkScreenType), so on
-      // instructions routes it's simply selected. On the not-found pages there is none, and
-      // `mounted` opens the menu.
-      // Forms routes: the type is selected only if the URL's :screenName is the type's
-      // current screen, so a stale or mistyped screen name shows nothing selected (and
-      // re-picking the type redirects to the current screen). Whether that screen's window is
-      // open doesn't matter here: a closed screen stays selected, because the page shows the
-      // closed message. Until the store has loaded the type stays selected, so the select
-      // doesn't flash "unselected".
+      // The URL's type (and, on the form, screen name) has already been checked by the router
+      // (checkScreenRoute), so it's simply selected. On the index and not-found pages there is
+      // none, and `mounted` opens the menu. Whether the screen's window is open doesn't matter
+      // here: a closed screen stays selected, because the page shows the closed message.
       selectedScreenType() {
-        const screenType = this.$route.params.screenType;
-        if (!screenType) return null;
-        if (!this.isFormsRoute || !this.windowStore.loaded) return screenType;
-        const currentScreenName = this.windowStore.currentScreenFor(screenType)?.name;
-        return currentScreenName === this.$route.params.screenName ? screenType : null;
+        return this.$route.params.screenType ?? null;
       },
     },
     mounted() {

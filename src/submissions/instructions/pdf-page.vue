@@ -23,7 +23,7 @@
   // One page for every instructions PDF: /submission-hub/instructions/:screenType/:document.
   // Shows the PDF in an iframe, scrolled to the section named by the `?dest=` query (see
   // pdf-outline.js and InstructionsSubDrawer.vue). The router has already checked the type
-  // (checkScreenType), so there's no gate here.
+  // (checkScreenRoute), so there's no gate here.
   export default {
     name: 'InstructionsPdfPage',
     data() {

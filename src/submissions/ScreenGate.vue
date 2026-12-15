@@ -18,9 +18,9 @@
   import { useSubmissionWindowStore } from './submission-window-store.js';
 
   // Wraps the form page: a spinner while the submission window info loads, an error alert when
-  // the screen can't take submissions (not the type's current screen, window not open, or the
-  // info failed to load), and otherwise the form. The screen type itself has already been
-  // checked by the router (checkScreenType), so an unknown type never gets this far.
+  // the screen can't take submissions (window not open, or the info failed to load), and
+  // otherwise the form. The type and screen name have already been checked by the router
+  // (checkScreenRoute), so an unknown type or wrong screen name never gets this far.
   export default {
     name: 'ScreenGate',
     props: {

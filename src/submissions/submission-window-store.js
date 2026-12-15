@@ -54,21 +54,17 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
         return !!screenName && screen?.name === screenName && screen.windowStatus === 'OPEN';
       };
     },
-    // For form routes (:screenType/:screenName): is it the type's current screen, and is its
-    // window open? 'loading' until the fetch finishes, 'invalid' if it failed. A closed window
-    // is 'invalid' with the API's message. (The type itself is checked by the router, which
-    // uses knowsType; see checkScreenType in src/router/index.js.)
+    // For the form (:screenType/:screenName): can the screen take submissions? 'loading' until
+    // the fetch finishes, 'invalid' if it failed or the window isn't open (with the API's
+    // message). The router has already checked that the type exists and that the screen is
+    // its current screen (checkScreenRoute in src/router/index.js), so that's not repeated
+    // here.
     screenRouteState() {
       return (screenName, screenType) => {
         if (this.error) return invalid(this.error);
         if (!this.loaded) return LOADING;
-        const screen = this.currentScreenFor(screenType);
-        if (!screenName || screen?.name !== screenName) {
-          return invalid(
-            `Screen '${screenName}' is not associated with submission type '${screenType}'`,
-          );
-        }
-        return this.isWindowOpen(screenName, screenType) ? VALID : invalid(screen.windowMessage);
+        if (this.isWindowOpen(screenName, screenType)) return VALID;
+        return invalid(this.currentScreenFor(screenType)?.windowMessage ?? LOAD_ERROR);
       };
     },
   },

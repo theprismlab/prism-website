@@ -88,7 +88,7 @@
         return this.$route.params.screenType;
       },
       // Show the outline whenever the URL has a type: the router has already checked it
-      // (checkScreenType), and the not-found page has none.
+      // (checkScreenRoute), and the not-found page has none.
       screenSelected() {
         return !!this.screenType;
       },
