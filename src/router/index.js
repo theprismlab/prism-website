@@ -1,7 +1,25 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { setupLayouts } from 'virtual:generated-layouts';
+import { useSubmissionWindowStore } from '@/submissions/submission-window-store.js';
 
 const submissionsLayout = 'submissions';
+
+// Guard for routes with a :screenType (instructions and forms). Redirects to the canonical
+// casing, then to the section's `not-found` page if the API doesn't know the type. Pages behind
+// it can trust their :screenType. If the API fails we can't check, so the page is shown anyway.
+async function checkScreenType(to) {
+  const canonical = upperCaseScreenParams(to);
+  if (canonical !== true) return canonical;
+  const windowStore = useSubmissionWindowStore();
+  await windowStore.load(import.meta.env.VITE_API_URL);
+  if (!windowStore.loaded || windowStore.knowsType(to.params.screenType)) return true;
+  const section = to.path.split('/')[2]; // 'instructions' or 'forms'
+  return {
+    path: `/submission-hub/${section}/not-found`,
+    query: { screenType: to.params.screenType },
+    replace: true,
+  };
+}
 
 // Screen types and names are upper case ('MTS', 'MTS035'). Redirect any other casing to the
 // canonical URL so pages can use the params as-is, without normalizing them.
@@ -145,6 +163,12 @@ const routes = [
     },
   },
   {
+    // Where checkScreenType sends an unknown type. The "pick a screen" page, with a notice.
+    path: '/submission-hub/instructions/not-found',
+    component: () => import('@/submissions/instructions/index.vue'),
+    meta: { layout: submissionsLayout },
+  },
+  {
     path: '/submission-hub/instructions/:screenType',
     redirect: (to) =>
       `/submission-hub/instructions/${to.params.screenType.toUpperCase()}/test-agent`,
@@ -153,7 +177,7 @@ const routes = [
     // One page for every instructions PDF; :document picks which (see pdf-page.vue).
     path: '/submission-hub/instructions/:screenType/:document(test-agent|shipping)',
     component: () => import('@/submissions/instructions/pdf-page.vue'),
-    beforeEnter: upperCaseScreenParams,
+    beforeEnter: checkScreenType,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [
@@ -173,9 +197,14 @@ const routes = [
     },
   },
   {
+    path: '/submission-hub/forms/not-found',
+    component: () => import('@/submissions/forms/index.vue'),
+    meta: { layout: submissionsLayout },
+  },
+  {
     path: '/submission-hub/forms/:screenType/:screenName',
     component: () => import('@/submissions/forms/screen-type.vue'),
-    beforeEnter: upperCaseScreenParams,
+    beforeEnter: checkScreenType,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [

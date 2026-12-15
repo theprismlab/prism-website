@@ -101,19 +101,19 @@
           }),
         );
       },
-      // Instructions routes: the type is selected if the API knows it.
+      // The URL's type has already been checked by the router (checkScreenType), so on
+      // instructions routes it's simply selected. On the not-found pages there is none, and
+      // `mounted` opens the menu.
       // Forms routes: the type is selected only if the URL's :screenName is the type's
       // current screen, so a stale or mistyped screen name shows nothing selected (and
       // re-picking the type redirects to the current screen). Whether that screen's window is
       // open doesn't matter here: a closed screen stays selected, because the page shows the
-      // closed message.
-      // Either way the URL's type stays selected until the store has loaded, so the select
-      // doesn't flash "unselected" (and matches ScreenGate, which renders while loading).
+      // closed message. Until the store has loaded the type stays selected, so the select
+      // doesn't flash "unselected".
       selectedScreenType() {
         const screenType = this.$route.params.screenType;
         if (!screenType) return null;
-        if (!this.windowStore.loaded) return screenType;
-        if (!this.isFormsRoute) return this.windowStore.knowsType(screenType) ? screenType : null;
+        if (!this.isFormsRoute || !this.windowStore.loaded) return screenType;
         const currentScreenName = this.windowStore.currentScreenFor(screenType)?.name;
         return currentScreenName === this.$route.params.screenName ? screenType : null;
       },
@@ -140,15 +140,10 @@
           return;
         }
 
-        // Instructions routes: swap the :screenType segment, or append it if there isn't one.
-        const segments = this.$route.path.split('/');
-        const typeIndex = segments.indexOf(this.$route.params.screenType);
-        if (typeIndex !== -1) {
-          segments[typeIndex] = screenType;
-          this.$router.push(segments.join('/'));
-        } else {
-          this.$router.push(`${this.$route.path}/${screenType}`);
-        }
+        // Instructions routes: keep the current document (test-agent or shipping) if there is
+        // one; from the index or not-found page, go to the type's test agent instructions.
+        const document = this.$route.params.document ?? 'test-agent';
+        this.$router.push(`/submission-hub/instructions/${screenType}/${document}`);
       },
     },
   };

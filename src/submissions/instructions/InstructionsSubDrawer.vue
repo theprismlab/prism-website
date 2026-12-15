@@ -87,10 +87,10 @@
       screenType() {
         return this.$route.params.screenType;
       },
-      // Show the outline when the API knows the type. While the store loads, or if it failed,
-      // the type check is permissive (see ScreenGate), so this matches what the page shows.
+      // Show the outline whenever the URL has a type: the router has already checked it
+      // (checkScreenType), and the not-found page has none.
       screenSelected() {
-        return this.windowStore.typeRouteState(this.screenType).state === 'valid';
+        return !!this.screenType;
       },
       resolvedScreenName() {
         return this.windowStore.currentScreenFor(this.screenType)?.name;

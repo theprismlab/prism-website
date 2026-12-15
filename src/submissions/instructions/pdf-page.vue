@@ -2,20 +2,17 @@
   <page>
     <page-section width="wide">
       <prism-page-title>Instructions — {{ screenType }}</prism-page-title>
-      <screen-gate :screen-type="screenType">
-        <iframe v-if="pdfUrl" :key="iframeKey" :src="pdfUrl" class="pdf-embed" />
-        <!-- A type the API knows but that has no PDF for this document yet. -->
-        <v-alert v-else type="info" variant="tonal" density="compact" class="mb-4">
-          Instructions for {{ screenType }} aren't available yet.
-        </v-alert>
-      </screen-gate>
+      <iframe v-if="pdfUrl" :key="iframeKey" :src="pdfUrl" class="pdf-embed" />
+      <!-- A type the API knows but that has no PDF for this document yet. -->
+      <v-alert v-else type="info" variant="tonal" density="compact" class="mb-4">
+        Instructions for {{ screenType }} aren't available yet.
+      </v-alert>
     </page-section>
   </page>
 </template>
 
 <script>
   import { loadPdfOutline, flattenOutline, PDF_PATHS } from './pdf-outline';
-  import ScreenGate from '../ScreenGate.vue';
 
   // Which PDF each :document shows for a screen type. `null` means there isn't one yet.
   const PDF_FOR_DOCUMENT = {
@@ -25,15 +22,15 @@
 
   // One page for every instructions PDF: /submission-hub/instructions/:screenType/:document.
   // Shows the PDF in an iframe, scrolled to the section named by the `?dest=` query (see
-  // pdf-outline.js and InstructionsSubDrawer.vue).
+  // pdf-outline.js and InstructionsSubDrawer.vue). The router has already checked the type
+  // (checkScreenType), so there's no gate here.
   export default {
     name: 'InstructionsPdfPage',
-    components: { ScreenGate },
     data() {
       return { pages: [] };
     },
     computed: {
-      // Uppercased by the router, so it can be used as a key directly.
+      // Uppercased and checked by the router, so it can be used as a key directly.
       screenType() {
         return this.$route.params.screenType;
       },

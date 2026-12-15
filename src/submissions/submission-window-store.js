@@ -35,7 +35,8 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
     // Every screen type the API knows, in the API's order. Empty until loaded. The API is the
     // only authority on which types exist; nothing in the frontend keeps its own list.
     screenTypes: (state) => Object.keys(state.types),
-    // Is this a screen type the API knows? False until loaded.
+    // Is this a screen type the API knows? False until loaded. The router uses it to send
+    // unknown types to the `not-found` pages.
     knowsType: (state) => (screenType) =>
       !!screenType && Object.hasOwn(state.types, screenType.toUpperCase()),
     // The type's current screen ({ name, windowStatus, windowMessage }), or null.
@@ -53,21 +54,10 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
         return !!screenName && screen?.name === screenName && screen.windowStatus === 'OPEN';
       };
     },
-    // For instructions routes (:screenType only): is it a known type? Permissive: the pages
-    // are static, so this is 'valid' while loading and when the fetch failed (we can't check,
-    // so we don't block). It's 'invalid' only once the API has answered and the type isn't
-    // there.
-    typeRouteState() {
-      return (screenType) => {
-        if (!this.loaded || this.knowsType(screenType)) return VALID;
-        return invalid(
-          `'${screenType}' is not a valid screen type. Please select one from the menu`,
-        );
-      };
-    },
     // For form routes (:screenType/:screenName): is it the type's current screen, and is its
-    // window open? Strict: 'loading' until the fetch finishes, 'invalid' if it failed. A
-    // closed window is 'invalid' with the API's message.
+    // window open? 'loading' until the fetch finishes, 'invalid' if it failed. A closed window
+    // is 'invalid' with the API's message. (The type itself is checked by the router, which
+    // uses knowsType; see checkScreenType in src/router/index.js.)
     screenRouteState() {
       return (screenName, screenType) => {
         if (this.error) return invalid(this.error);
@@ -84,8 +74,8 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
   },
   actions: {
     // Fetches once; every caller gets the same request. A failure isn't retried:
-    // screenRouteState reports LOAD_ERROR, which asks the user to refresh.
-    // `loaded` stays false on failure, so typeRouteState stays permissive.
+    // screenRouteState reports LOAD_ERROR, which asks the user to refresh, and `loaded` stays
+    // false, so the router's type check lets the page through unchecked.
     load(apiUrl) {
       this.request ??= getSubmissionScreenInfo(apiUrl)
         .then((data) => {

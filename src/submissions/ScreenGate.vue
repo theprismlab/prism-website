@@ -17,27 +17,22 @@
 <script>
   import { useSubmissionWindowStore } from './submission-window-store.js';
 
-  // Wraps a screen-specific page and shows an error alert instead of it when the route's
-  // screen is invalid. Which check runs depends on the props:
-  //
-  // - `screen-type` only (instructions pages): is it a type the API knows? This check never
-  //   blocks: the page renders while the store loads and if the fetch fails.
-  // - `screen-type` and `screen-name` (the form): is it the type's current screen with an open
-  //   window? A spinner shows until the store has loaded.
+  // Wraps the form page: a spinner while the submission window info loads, an error alert when
+  // the screen can't take submissions (not the type's current screen, window not open, or the
+  // info failed to load), and otherwise the form. The screen type itself has already been
+  // checked by the router (checkScreenType), so an unknown type never gets this far.
   export default {
     name: 'ScreenGate',
     props: {
       screenType: { type: String, required: true },
-      screenName: { type: String, default: null },
+      screenName: { type: String, required: true },
     },
     setup() {
       return { windowStore: useSubmissionWindowStore() };
     },
     computed: {
       screenState() {
-        return this.screenName
-          ? this.windowStore.screenRouteState(this.screenName, this.screenType)
-          : this.windowStore.typeRouteState(this.screenType);
+        return this.windowStore.screenRouteState(this.screenName, this.screenType);
       },
     },
     mounted() {
