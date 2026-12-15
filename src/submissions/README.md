@@ -285,6 +285,18 @@ their first argument. Each request first fetches a temporary API key and sends i
 `WINDOW_OPEN`; it comes from the submission window status. When a row's window closes, change its
 `screenStatus` from `SCHEDULED` to `IN_PROGRESS`, and to `DATA_DELIVERED` once data is delivered.
 
+**Test with an open window.** In a dev build (`npm run dev`), open any Submission Hub page and
+run this in the browser console:
+
+```js
+openSubmissionWindow('MTS036', 'MTS'); // (screenName, screenType)
+```
+
+That screen is then treated as its type's current screen with an `OPEN` window: its form opens,
+its schedule row shows `WINDOW_OPEN` with a link, and "Start Form" appears. It calls the store's
+`openWindowForTesting` action, lasts until the page is reloaded, and doesn't exist in production
+builds. The API still has to load, and submitting still goes to the real API.
+
 **Replace an instructions PDF.** Add the new file to `public/pdfs/instructions/` and update its
 path in `PDF_PATHS` in [instructions/pdf-outline.js](instructions/pdf-outline.js).
 

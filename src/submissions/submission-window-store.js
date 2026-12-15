@@ -29,11 +29,15 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
     loaded: false,
     error: null,
     request: null,
+    testOpenWindows: {}, // set by openWindowForTesting; takes precedence over `types`
   }),
   getters: {
     // The type's current screen ({ name, windowStatus, windowMessage }), or null.
-    currentScreenFor: (state) => (screenType) =>
-      screenType ? (state.types[screenType.toUpperCase()] ?? null) : null,
+    currentScreenFor: (state) => (screenType) => {
+      if (!screenType) return null;
+      const type = screenType.toUpperCase();
+      return state.testOpenWindows[type] ?? state.types[type] ?? null;
+    },
     // The one rule for "can this screen take submissions now": it's its type's current screen
     // and that window is OPEN. The forms, the schedule table and the Start Form button all use
     // it, so they always agree.
@@ -90,5 +94,21 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
         });
       return this.request;
     },
+    // For testing: treat screenName as its type's current screen with an OPEN window, whatever
+    // the API says. Lasts until the page is reloaded.
+    openWindowForTesting(screenName, screenType) {
+      this.testOpenWindows[screenType.toUpperCase()] = {
+        name: screenName,
+        windowStatus: 'OPEN',
+        windowMessage: null,
+      };
+    },
   },
 });
+
+// In dev builds, open a window from the browser console:
+//   openSubmissionWindow('MTS036', 'MTS')
+if (import.meta.env.DEV) {
+  window.openSubmissionWindow = (screenName, screenType) =>
+    useSubmissionWindowStore().openWindowForTesting(screenName, screenType);
+}
