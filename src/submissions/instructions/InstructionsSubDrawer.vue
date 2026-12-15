@@ -44,11 +44,10 @@
       </template>
     </v-list>
     <div
-      v-if="screenSelected && screenStatusStore.windowStatusFor(screenType)?.status === 'OPEN'"
+      v-if="screenSelected && windowStore.isWindowOpen(resolvedScreenName, screenType)"
       class="submissions-nav-cta-container"
     >
       <v-btn
-        v-if="resolvedScreenName"
         :to="`/submission-hub/forms/${screenType}/${resolvedScreenName}`"
         variant="outlined"
         color="primary-base"
@@ -66,14 +65,14 @@
   import SubDrawer from '../SubDrawer.vue';
   import ScreenSelector from '../ScreenSelector.vue';
   import { loadPdfOutline, flattenOutline, PDF_PATHS } from './pdf-outline.js';
-  import { useScreenStatusStore } from '../screen-status-store.js';
+  import { useSubmissionWindowStore } from '../submission-window-store.js';
 
   export default {
     name: 'InstructionsSubDrawer',
     components: { SubDrawer, ScreenSelector },
     setup() {
       return {
-        screenStatusStore: useScreenStatusStore(),
+        windowStore: useSubmissionWindowStore(),
       };
     },
     data() {
@@ -84,24 +83,20 @@
       };
     },
     computed: {
+      // Uppercased by the router, so it can be used as a key directly.
       screenType() {
         return this.$route.params.screenType;
       },
-      // Instructions have no :screen segment to resolve — only whether screenType itself is a
-      // real, known type matters here. screenStatusStore.isValidType is keyed by the API's own
-      // (SEQ-stripped) submission types, so this rejects a bogus/typo'd :screenType the same
-      // way FormsSubDrawer.vue rejects a bogus :screen (via screen-status-store's isValidScreen).
+      // Show the outline whenever the URL has a type: the router has already checked it
+      // (checkScreenRoute), and the not-found page has none.
       screenSelected() {
-        if (!this.screenType) return false;
-        return this.screenStatusStore.typeRouteStateFor(this.screenType).status !== 'invalid';
+        return !!this.screenType;
       },
       resolvedScreenName() {
-        return this.screenStatusStore.activeScreenNameFor(this.screenType);
+        return this.windowStore.currentScreenFor(this.screenType)?.name;
       },
       testAgentPdf() {
-        return this.screenType
-          ? (PDF_PATHS.TEST_AGENT[this.screenType.toUpperCase()] ?? null)
-          : null;
+        return PDF_PATHS.TEST_AGENT[this.screenType] ?? null;
       },
       shippingPdf() {
         return this.screenType ? PDF_PATHS.SHIPPING : null;
@@ -150,7 +145,7 @@
       },
     },
     mounted() {
-      this.screenStatusStore.load(import.meta.env.VITE_API_URL);
+      this.windowStore.load(import.meta.env.VITE_API_URL);
     },
     methods: {
       flattenOutline,

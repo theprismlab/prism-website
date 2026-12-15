@@ -18,6 +18,9 @@ export default [
   {
     rules: {
       'vue/multi-word-component-names': 'off',
+      // Vuetify's data table names its cell slots `item.<column>` (e.g. #item.screenStatus),
+      // which this rule otherwise reads as a slot modifier.
+      'vue/valid-v-slot': ['error', { allowModifiers: true }],
     },
   }
 ]

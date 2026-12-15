@@ -1,7 +1,49 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { setupLayouts } from 'virtual:generated-layouts';
+import { useSubmissionWindowStore } from '@/submissions/submission-window-store.js';
 
 const submissionsLayout = 'submissions';
+
+// Guard for routes with a :screenType (instructions and forms). Redirects to the canonical
+// casing, then to the section's `not-found` page if the API doesn't know the type or, on the
+// form, if :screenName isn't the type's current screen. Pages behind it can trust both params.
+// If the API fails we can't check, so the page is shown anyway.
+async function checkScreenRoute(to) {
+  const canonical = upperCaseScreenParams(to);
+  if (canonical !== true) return canonical;
+  const { screenType, screenName } = to.params;
+  const windowStore = useSubmissionWindowStore();
+  await windowStore.load(import.meta.env.VITE_API_URL);
+  if (!windowStore.loaded) return true;
+  const typeOk = windowStore.knowsType(screenType);
+  const nameOk = !screenName || windowStore.currentScreenFor(screenType)?.name === screenName;
+  if (typeOk && nameOk) return true;
+  const section = to.path.split('/')[2]; // 'instructions' or 'forms'
+  return {
+    path: `/submission-hub/${section}/not-found`,
+    query: screenName ? { screenType, screenName } : { screenType },
+    replace: true,
+  };
+}
+
+// Screen types and names are upper case ('MTS', 'MTS035'). Redirect any other casing to the
+// canonical URL so pages can use the params as-is, without normalizing them.
+function upperCaseScreenParams(to) {
+  const segments = to.path.split('/');
+  let changed = false;
+  for (const key of ['screenType', 'screenName']) {
+    const value = to.params[key];
+    if (typeof value !== 'string' || value === value.toUpperCase()) continue;
+    // Search after '/submission-hub/<section>/' so a type that happens to be spelled like a
+    // section name can't match the wrong segment.
+    const index = segments.indexOf(value, 3);
+    if (index === -1) continue;
+    segments[index] = value.toUpperCase();
+    changed = true;
+  }
+  if (!changed) return true;
+  return { path: segments.join('/'), query: to.query, hash: to.hash, replace: true };
+}
 
 const routes = [
   // ─── Default layout ───────────────────────────────────────────────────────
@@ -128,30 +170,27 @@ const routes = [
     },
   },
   {
+    // Where checkScreenRoute sends an unknown type. The "pick a screen" page, with a notice.
+    path: '/submission-hub/instructions/not-found',
+    component: () => import('@/submissions/instructions/index.vue'),
+    meta: { layout: submissionsLayout },
+  },
+  {
     path: '/submission-hub/instructions/:screenType',
-    redirect: (to) => `/submission-hub/instructions/${to.params.screenType}/test-agent`,
+    redirect: (to) =>
+      `/submission-hub/instructions/${to.params.screenType.toUpperCase()}/test-agent`,
   },
   {
-    path: '/submission-hub/instructions/:screenType/test-agent',
-    component: () => import('@/submissions/instructions/test-agent.vue'),
+    // One page for every instructions PDF; :document picks which (see pdf-page.vue).
+    path: '/submission-hub/instructions/:screenType/:document(test-agent|shipping)',
+    component: () => import('@/submissions/instructions/pdf-page.vue'),
+    beforeEnter: checkScreenRoute,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [
       //   { title: 'Submissions', to: '/submission-hub' },
       //   { title: 'Instructions', to: '/submission-hub/instructions' },
-      //   { title: `${route.params.screenType} — Test Agent` },
-      // ],
-    },
-  },
-  {
-    path: '/submission-hub/instructions/:screenType/shipping',
-    component: () => import('@/submissions/instructions/shipping.vue'),
-    meta: {
-      layout: submissionsLayout,
-      // breadcrumbs: (route) => [
-      //   { title: 'Submissions', to: '/submission-hub' },
-      //   { title: 'Instructions', to: '/submission-hub/instructions' },
-      //   { title: `${route.params.screenType} — Shipping` },
+      //   { title: `${route.params.screenType} — ${route.params.document}` },
       // ],
     },
   },
@@ -165,8 +204,14 @@ const routes = [
     },
   },
   {
-    path: '/submission-hub/forms/:screenType/:screen',
+    path: '/submission-hub/forms/not-found',
+    component: () => import('@/submissions/forms/index.vue'),
+    meta: { layout: submissionsLayout },
+  },
+  {
+    path: '/submission-hub/forms/:screenType/:screenName',
     component: () => import('@/submissions/forms/screen-type.vue'),
+    beforeEnter: checkScreenRoute,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [

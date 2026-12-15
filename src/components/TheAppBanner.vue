@@ -1,14 +1,20 @@
 <template>
   <v-system-bar :height="bannerHeight" color="transparent">
     <prism-top-banner ref="bannerContent" variant="primary" @dismiss="$emit('dismiss')">
-      <p class="prism-text-title-large py-2">
-        The submission window for MTS034, CPS017, APS009, and AIR003 is now open! Visit our
-        <a href="/submission-hub" target="_blank" rel="noopener noreferrer">
-          Submission Hub<v-icon size="1.5rem" color="#ffe5ad" style="margin-right: 4px"
-            >mdi-arrow-top-right</v-icon
+      <p class="prism-text-title-large py-2 banner-content">
+        <span class="mr-3">
+          PRISM is accepting DMSO-soluble single agents for our standard 5-day assay from Monday,
+          January 11 - Friday, January 22, 2027.
+        </span>
+
+        <a href="/contact-us" rel="noopener noreferrer">
+          Contact us to learn more<v-icon
+            color="white"
+            size="1rem"
+            style="opacity: 0.95; margin-left: 2px"
+            >mdi-arrow-right</v-icon
           >
         </a>
-        for more information.
       </p>
     </prism-top-banner>
   </v-system-bar>
@@ -61,21 +67,19 @@
     justify-content: normal !important;
     width: 100%;
   }
-  .v-system-bar .v-icon {
-    opacity: 1 !important;
-    color: #ffe5ad !important;
+
+  .banner-content {
+    margin: 0 auto;
+    max-width: 900px;
+    text-align: left;
   }
   a {
-    font-weight: bold;
-    /* background: linear-gradient(90deg, #eafbff 0%, #dff6fb 50%, #c4f0ff 100%); */
-    background: linear-gradient(90deg, #fff3ad 0%, #fbeea0 50%, #fcde9f 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-decoration: none;
+    letter-spacing: 0.5px !important;
+    font-size: 0.8em !important;
+    color: white !important;
+    opacity: 0.95;
   }
-  .v-icon {
-    opacity: 1 !important;
-    color: #ffe5ad !important;
+  a:hover {
+    opacity: 0.8 !important;
   }
 </style>
