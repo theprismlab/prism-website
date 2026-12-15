@@ -56,7 +56,7 @@
             <ul class="hub-assays">
               <li v-for="key in Object.keys(assays)" :key="key" class="hub-assays__item">
                 <div class="hub-assays__name">{{ key }}</div>
-                <div class="hub-assays__agents">{{ assays[key].test_agents }}</div>
+                <div class="hub-assays__agents">{{ assays[key].testAgents }}</div>
               </li>
             </ul>
             <v-btn

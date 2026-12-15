@@ -24,7 +24,7 @@
   // (unknown, closed, or the screen info failed to load), otherwise renders the page.
   //
   // - Pass only `screen-type` to check a :screenType route (instructions pages).
-  // - Pass `screen-type` and `screen-name` to check a :screenType/:screen route (forms).
+  // - Pass `screen-type` and `screen-name` to check a :screenType/:screenName route (forms).
   // - `optimistic` renders the page while the store is still loading; without it a spinner
   //   shows until the check resolves.
   export default {

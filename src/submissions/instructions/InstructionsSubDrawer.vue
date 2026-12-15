@@ -86,8 +86,8 @@
       screenType() {
         return this.$route.params.screenType;
       },
-      // Instructions routes have no :screen segment, so only the type is checked: it must be
-      // one the API knows about.
+      // Instructions routes have no :screenName segment, so only the type is checked: it must
+      // be one the API knows about.
       screenSelected() {
         if (!this.screenType) return false;
         return this.windowStore.typeRouteState(this.screenType).state !== 'invalid';

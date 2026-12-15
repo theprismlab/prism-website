@@ -26,7 +26,7 @@ layout ([src/layouts/submissions.vue](../layouts/submissions.vue)) and the API h
 | `/submission-hub/instructions/:screenType/test-agent` | [instructions/test-agent.vue](instructions/test-agent.vue) | The type's test agent instructions PDF |
 | `/submission-hub/instructions/:screenType/shipping` | [instructions/shipping.vue](instructions/shipping.vue) | The shipping instructions PDF (same for every type) |
 | `/submission-hub/forms` | [forms/index.vue](forms/index.vue) | Prompt to pick a screen type |
-| `/submission-hub/forms/:screenType/:screen` | [forms/screen-type.vue](forms/screen-type.vue) | The submission form for one screen |
+| `/submission-hub/forms/:screenType/:screenName` | [forms/screen-type.vue](forms/screen-type.vue) | The submission form for one screen |
 | `/submission-hub/quote-and-po` | [quote-and-po.vue](quote-and-po.vue) | How to view and fund a quote in the Broad Quote Portal |
 
 Redirects: `/submission-hub` goes to the overview, `/submission-hub/instructions/:screenType`
@@ -64,8 +64,8 @@ status (teal OPEN, orange MAX CAPACITY, red CLOSED).
 A type shows as selected when:
 
 - on an instructions page, the API knows the type;
-- on a forms page, the URL's `:screen` is the type's current screen. This holds even when its
-  window is closed, because the page itself shows the closed message.
+- on a forms page, the URL's `:screenName` is the type's current screen. This holds even when
+  its window is closed, because the page itself shows the closed message.
 
 ## Submission window status
 
@@ -103,7 +103,7 @@ answers questions about it.
 | `currentScreenFor(screenType)` | The type's current screen `{ name, windowStatus, windowMessage }`, or `null`. Case-insensitive. |
 | `isWindowOpen(screenName, screenType)` | `true` when the screen is its type's current screen and its `windowStatus` is `OPEN`. The single rule for "open"; see below. |
 | `typeRouteState(screenType)` | For pages with only `:screenType`: is it a known type? |
-| `screenRouteState(screenName, screenType)` | For pages with `:screenType/:screen`: is it the type's current screen, and is its window open? |
+| `screenRouteState(screenName, screenType)` | For pages with `:screenType/:screenName`: is it the type's current screen, and is its window open? |
 
 The two route checks return `{ state, message }`, where `state` is one of:
 
@@ -177,7 +177,7 @@ closes, the row goes back to its written `screenStatus`. The API only reports ea
 screen, so it can't tell the table that a closed screen is now running: change that row from
 `SCHEDULED` to `IN_PROGRESS` by hand.
 
-The Timepoint column is filled in from each screen type's `time_point` in
+The Timepoint column is filled in from each screen type's `timePoint` in
 [src/utils/assays.js](../utils/assays.js).
 
 ## Instructions

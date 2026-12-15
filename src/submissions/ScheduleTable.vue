@@ -73,7 +73,7 @@
             ...row,
             screens,
             timePoint: [
-              ...new Set(screens.map((s) => ASSAYS[s.screenType]?.time_point).filter(Boolean)),
+              ...new Set(screens.map((s) => ASSAYS[s.screenType]?.timePoint).filter(Boolean)),
             ].join(', '),
             screenStatus: screens.some((s) => s.windowOpen) ? 'WINDOW_OPEN' : row.screenStatus,
           };

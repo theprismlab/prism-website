@@ -62,7 +62,7 @@
         return this.$route.params.screenType;
       },
       screenName() {
-        return this.$route.params.screen;
+        return this.$route.params.screenName;
       },
       // Show the steps only when the form itself would show: the URL's screen is the type's
       // current screen and its window is open (the same check ScreenGate uses on the page).

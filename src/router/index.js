@@ -165,7 +165,7 @@ const routes = [
     },
   },
   {
-    path: '/submission-hub/forms/:screenType/:screen',
+    path: '/submission-hub/forms/:screenType/:screenName',
     component: () => import('@/submissions/forms/screen-type.vue'),
     meta: {
       layout: submissionsLayout,

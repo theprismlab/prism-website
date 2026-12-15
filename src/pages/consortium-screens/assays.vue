@@ -19,11 +19,11 @@
               class="assay-avatar"
             />
             <div class="assay-header">
-              <h2 class="prism-text-headline-xs">{{ item.screen }} - {{ item.screen_full }}</h2>
-              <h3 class="prism-text-body-large text-medium-emphasis">{{ item.test_agents }}</h3>
+              <h2 class="prism-text-headline-xs">{{ item.screen }} - {{ item.screenFull }}</h2>
+              <h3 class="prism-text-body-large text-medium-emphasis">{{ item.testAgents }}</h3>
             </div>
 
-            <div class="time-point eyebrow">{{ item.time_point }}</div>
+            <div class="time-point eyebrow">{{ item.timePoint }}</div>
           </v-expansion-panel-title>
           <v-expansion-panel-text class="my-5">
             <div class="mb-6">
@@ -39,12 +39,12 @@
               <v-col cols="12" sm="6">
                 <h5 class="prism-text-title-medium panel-section-title">Dose Scheme</h5>
                 <!-- <h5 class="header eyebrow">Dose Scheme</h5> -->
-                <div class="prism-text-body-medium" v-html="item.dose_scheme"></div>
+                <div class="prism-text-body-medium" v-html="item.doseScheme"></div>
               </v-col>
               <v-col cols="12" sm="6">
                 <h5 class="prism-text-title-medium panel-section-title">Cell Lines</h5>
                 <!-- <h5 class="header eyebrow">Cell Lines</h5> -->
-                <div class="prism-text-body-medium">{{ item.num_cell_lines }}</div>
+                <div class="prism-text-body-medium">{{ item.numCellLines }}</div>
               </v-col>
             </v-row>
           </v-expansion-panel-text>

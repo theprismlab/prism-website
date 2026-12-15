@@ -94,10 +94,11 @@
         );
       },
       // Instructions routes: the type is selected if the API knows it.
-      // Forms routes: the type is selected only if the URL's :screen is the type's current
-      // screen, so a stale or mistyped screen name shows nothing selected (and re-picking the
-      // type redirects to the current screen). Whether that screen's window is open doesn't
-      // matter here: a closed screen stays selected, because the page shows the closed message.
+      // Forms routes: the type is selected only if the URL's :screenName is the type's
+      // current screen, so a stale or mistyped screen name shows nothing selected (and
+      // re-picking the type redirects to the current screen). Whether that screen's window is
+      // open doesn't matter here: a closed screen stays selected, because the page shows the
+      // closed message.
       selectedScreenType() {
         const screenType = this.$route.params.screenType;
         if (!screenType) return null;
@@ -108,9 +109,8 @@
         }
         // Don't flash "unselected" before the store has loaded.
         if (!this.windowStore.loaded) return screenType;
-        return this.windowStore.currentScreenFor(screenType)?.name === this.$route.params.screen
-          ? screenType
-          : null;
+        const currentScreenName = this.windowStore.currentScreenFor(screenType)?.name;
+        return currentScreenName === this.$route.params.screenName ? screenType : null;
       },
     },
     mounted() {

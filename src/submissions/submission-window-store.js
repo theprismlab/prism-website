@@ -52,8 +52,8 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
         return invalid(`'${screenType}' is not a valid screen type. Please select one from the menu`);
       };
     },
-    // For routes with :screenType and :screen (forms): is it the type's current screen, and is
-    // its window open? A closed window is 'invalid' with the API's message.
+    // For routes with :screenType and :screenName (forms): is it the type's current screen, and
+    // is its window open? A closed window is 'invalid' with the API's message.
     screenRouteState() {
       return (screenName, screenType) => {
         if (this.error) return invalid(this.error);

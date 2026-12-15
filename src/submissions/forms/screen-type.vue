@@ -123,7 +123,7 @@
         return this.$route.params.screenType ?? null;
       },
       screenName() {
-        return this.$route.params.screen;
+        return this.$route.params.screenName;
       },
       isDev() {
         return import.meta.env.DEV;
