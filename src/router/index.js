@@ -3,6 +3,23 @@ import { setupLayouts } from 'virtual:generated-layouts';
 
 const submissionsLayout = 'submissions';
 
+// Screen types and names are upper case ('MTS', 'MTS035'). Redirect any other casing to the
+// canonical URL so pages can use the params as-is, without normalizing them.
+function upperCaseScreenParams(to) {
+  const segments = to.path.split('/');
+  let changed = false;
+  for (const key of ['screenType', 'screenName']) {
+    const value = to.params[key];
+    if (typeof value !== 'string' || value === value.toUpperCase()) continue;
+    const index = segments.indexOf(value);
+    if (index === -1) continue;
+    segments[index] = value.toUpperCase();
+    changed = true;
+  }
+  if (!changed) return true;
+  return { path: segments.join('/'), query: to.query, hash: to.hash, replace: true };
+}
+
 const routes = [
   // ─── Default layout ───────────────────────────────────────────────────────
   { path: '/', component: () => import('@/pages/index.vue') },
@@ -129,11 +146,13 @@ const routes = [
   },
   {
     path: '/submission-hub/instructions/:screenType',
-    redirect: (to) => `/submission-hub/instructions/${to.params.screenType}/test-agent`,
+    redirect: (to) =>
+      `/submission-hub/instructions/${to.params.screenType.toUpperCase()}/test-agent`,
   },
   {
     path: '/submission-hub/instructions/:screenType/test-agent',
     component: () => import('@/submissions/instructions/test-agent.vue'),
+    beforeEnter: upperCaseScreenParams,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [
@@ -146,6 +165,7 @@ const routes = [
   {
     path: '/submission-hub/instructions/:screenType/shipping',
     component: () => import('@/submissions/instructions/shipping.vue'),
+    beforeEnter: upperCaseScreenParams,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [
@@ -167,6 +187,7 @@ const routes = [
   {
     path: '/submission-hub/forms/:screenType/:screenName',
     component: () => import('@/submissions/forms/screen-type.vue'),
+    beforeEnter: upperCaseScreenParams,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [

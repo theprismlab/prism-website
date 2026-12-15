@@ -83,22 +83,20 @@
       };
     },
     computed: {
+      // Uppercased by the router, so it can be used as a key directly.
       screenType() {
         return this.$route.params.screenType;
       },
-      // Instructions routes have no :screenName segment, so only the type is checked: it must
-      // be one the API knows about.
+      // Show the outline when the API knows the type. While the store loads, or if it failed,
+      // the type check is permissive (see ScreenGate), so this matches what the page shows.
       screenSelected() {
-        if (!this.screenType) return false;
-        return this.windowStore.typeRouteState(this.screenType).state !== 'invalid';
+        return this.windowStore.typeRouteState(this.screenType).state === 'valid';
       },
       resolvedScreenName() {
         return this.windowStore.currentScreenFor(this.screenType)?.name;
       },
       testAgentPdf() {
-        return this.screenType
-          ? (PDF_PATHS.TEST_AGENT[this.screenType.toUpperCase()] ?? null)
-          : null;
+        return PDF_PATHS.TEST_AGENT[this.screenType] ?? null;
       },
       shippingPdf() {
         return this.screenType ? PDF_PATHS.SHIPPING : null;

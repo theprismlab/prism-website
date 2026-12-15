@@ -53,7 +53,9 @@ small screens) and **[ScreenSelector.vue](ScreenSelector.vue)** (the screen type
 ### Screen type dropdown
 
 `ScreenSelector` lists the types the API returns, in `SCREEN_ORDER`, with any unlisted types
-appended. Picking a type:
+appended. The API is the only source of which types exist; `SCREEN_ORDER` is just a display
+preference. The list is empty while the store loads (the select shows a loading bar) and if the
+fetch failed (the select shows "Error: unable to load screens" beneath it). Picking a type:
 
 - on an instructions page, swaps the type in the URL and keeps the same page;
 - on a forms page, goes to `/submission-hub/forms/:type/:currentScreen`.
@@ -66,6 +68,14 @@ A type shows as selected when:
 - on an instructions page, the API knows the type;
 - on a forms page, the URL's `:screenName` is the type's current screen. This holds even when
   its window is closed, because the page itself shows the closed message.
+
+Until the store has loaded, the URL's type stays selected either way.
+
+### Screen URLs
+
+`:screenType` and `:screenName` are upper case (`MTS`, `MTS035`). The router redirects any other
+casing to the canonical URL (`upperCaseScreenParams` in [src/router/index.js](../router/index.js)),
+so the pages use the params as-is, as keys and in links, without normalizing them.
 
 ## Submission window status
 
@@ -100,10 +110,12 @@ answers questions about it.
 | `load(apiUrl)` | Fetches the window info once. Every caller gets the same request, so each component calls it on mount without causing extra requests. |
 | `types` | The current screen for each type, keyed by uppercase type. |
 | `loaded`, `error` | Whether the fetch finished, and the error message if it failed. |
-| `currentScreenFor(screenType)` | The type's current screen `{ name, windowStatus, windowMessage }`, or `null`. Case-insensitive. |
+| `screenTypes` | Every type the API returned, in the API's order. Empty until loaded. |
+| `knowsType(screenType)` | Whether the API returned the type. `false` until loaded. |
+| `currentScreenFor(screenType)` | The type's current screen `{ name, windowStatus, windowMessage }`, or `null`. |
 | `isWindowOpen(screenName, screenType)` | `true` when the screen is its type's current screen and its `windowStatus` is `OPEN`. The single rule for "open"; see below. |
-| `typeRouteState(screenType)` | For pages with only `:screenType`: is it a known type? |
-| `screenRouteState(screenName, screenType)` | For pages with `:screenType/:screenName`: is it the type's current screen, and is its window open? |
+| `typeRouteState(screenType)` | For instructions pages (`:screenType` only): is it a known type? |
+| `screenRouteState(screenName, screenType)` | For form pages (`:screenType/:screenName`): is it the type's current screen, and is its window open? |
 
 The two route checks return `{ state, message }`, where `state` is one of:
 
@@ -111,21 +123,28 @@ The two route checks return `{ state, message }`, where `state` is one of:
 |---|---|---|
 | `'loading'` | The fetch hasn't finished. | `null` |
 | `'valid'` | The check passes. | `null` |
-| `'invalid'` | Unknown type, wrong screen name, closed window, or the fetch failed. | Text to show the user. For a closed window this is the API's own message. |
+| `'invalid'` | The check fails. | Text to show the user. For a closed window this is the API's own message. |
 
-A failed fetch isn't retried. Both checks then return `'invalid'` with a message asking the user
-to refresh the page.
+They differ in how strict they are, because the pages they gate differ:
+
+- `typeRouteState` is permissive. The instructions pages are static, so it returns `'valid'`
+  while loading and if the fetch failed (it can't check, so it doesn't block), and `'invalid'`
+  only once the API has answered and the type isn't there.
+- `screenRouteState` is strict. The form can't work without the API, so it returns `'loading'`
+  until the fetch finishes, and `'invalid'` for a wrong screen name, a closed window, or a failed
+  fetch (with a message asking the user to refresh). A failed fetch isn't retried.
 
 ### Gating pages: [ScreenGate.vue](ScreenGate.vue)
 
 Pages for a specific screen wrap their content in `<screen-gate>`. It shows an error alert when
-the route check is `'invalid'`, otherwise it renders the page.
+the route check is `'invalid'`, a spinner when it's `'loading'`, and otherwise the page. Which
+check runs depends on the props:
 
 ```vue
-<!-- instructions: check the type only; render the page while loading -->
-<screen-gate :screen-type="screenType" optimistic> ... </screen-gate>
+<!-- instructions: typeRouteState; never blocks -->
+<screen-gate :screen-type="screenType"> ... </screen-gate>
 
-<!-- forms: check the type and screen; show a spinner while loading -->
+<!-- form: screenRouteState; spinner until the store has loaded -->
 <screen-gate :screen-type="screenType" :screen-name="screenName"> ... </screen-gate>
 ```
 
@@ -136,7 +155,8 @@ schedule table always agree.
 
 | Place | Rule |
 |---|---|
-| Form page and Forms steps drawer | Shown only when `screenRouteState` is `'valid'`, which uses `isWindowOpen` (the steps also show while loading). |
+| Form page | Shown only when `screenRouteState` is `'valid'`, which uses `isWindowOpen`. |
+| Forms steps drawer | Shown when `isWindowOpen` is `true` (and while the store loads, so it doesn't flash empty). |
 | Schedule table | A screen whose `isWindowOpen` is `true` links to its form, and its row's screen status shows `WINDOW_OPEN`. |
 | "Start Form" button | Shown when `isWindowOpen` is `true` for the type's current screen. |
 | Dropdown labels | Show each type's `windowStatus` (teal OPEN, orange MAX CAPACITY, red CLOSED). |
@@ -194,6 +214,13 @@ returns an empty outline and is retried on the next call.
 
 The section links come from the PDF's bookmarks. A PDF without bookmarks shows no section links,
 only the page itself.
+
+Whether a type is valid is the API's call, the same as on the forms (`typeRouteState`, via
+`<screen-gate>`). The PDFs themselves are static for now: `PDF_PATHS.TEST_AGENT` maps each type
+to its test agent PDF. A type the API knows but that has no PDF shows an "instructions aren't
+available yet" notice instead of the PDF, which is different from the "not a valid screen type"
+alert for an unknown type. When the PDFs move to the API, `PDF_PATHS` is the only thing to
+replace.
 
 ## Submission form
 
@@ -302,13 +329,14 @@ path in `PDF_PATHS` in [instructions/pdf-outline.js](instructions/pdf-outline.js
 
 **Add a screen type.**
 
-1. The API needs to return it from `submission-screen-info`. It then appears in the dropdown
-   automatically.
-2. Add it to `SCREEN_ORDER` in [ScreenSelector.vue](ScreenSelector.vue) to place it in the
-   dropdown.
+1. The API needs to return it from `submission-screen-info`. That alone makes it a valid type:
+   it appears in the dropdown and its instructions and forms URLs work.
+2. Optionally add it to `SCREEN_ORDER` in [ScreenSelector.vue](ScreenSelector.vue) to place it
+   in the dropdown; otherwise it's appended.
 3. Add it to `ASSAYS` in [src/utils/assays.js](../utils/assays.js) (timepoint and overview
    sidebar).
-4. Add its test agent PDF to `PDF_PATHS.TEST_AGENT`.
+4. Add its test agent PDF to `PDF_PATHS.TEST_AGENT`. Until it has one, its instructions page
+   shows "instructions aren't available yet".
 5. Add its columns and rules to `SCREEN_DEFINITIONS` and `SCREEN_CONFIG` in
    [forms/steps/testAgentSchema.js](forms/steps/testAgentSchema.js), and document them in
    [TEST_AGENT_SCHEMA.md](forms/steps/TEST_AGENT_SCHEMA.md).
@@ -331,7 +359,7 @@ submissions/
 ├── schedule.js                Schedule rows, edited by hand
 ├── quote-and-po.vue           Quote & PO page
 ├── submission-window-store.js Current screens and submission window status from the API
-├── ScreenGate.vue             Shows an alert or the page, based on the submission window
+├── ScreenGate.vue             Shows an alert or the page, based on the route's screen
 ├── ScreenSelector.vue         Screen type dropdown
 ├── SubmissionsDrawer.vue      Main hub nav
 ├── SubDrawer.vue              Shell for the instructions/forms drawers

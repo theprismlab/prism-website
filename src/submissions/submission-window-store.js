@@ -32,6 +32,12 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
     testOpenWindows: {}, // set by openWindowForTesting; takes precedence over `types`
   }),
   getters: {
+    // Every screen type the API knows, in the API's order. Empty until loaded. The API is the
+    // only authority on which types exist; nothing in the frontend keeps its own list.
+    screenTypes: (state) => Object.keys(state.types),
+    // Is this a screen type the API knows? False until loaded.
+    knowsType: (state) => (screenType) =>
+      !!screenType && Object.hasOwn(state.types, screenType.toUpperCase()),
     // The type's current screen ({ name, windowStatus, windowMessage }), or null.
     currentScreenFor: (state) => (screenType) => {
       if (!screenType) return null;
@@ -47,19 +53,21 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
         return !!screenName && screen?.name === screenName && screen.windowStatus === 'OPEN';
       };
     },
-    // For routes with only :screenType (instructions): is it a known type?
+    // For instructions routes (:screenType only): is it a known type? Permissive: the pages
+    // are static, so this is 'valid' while loading and when the fetch failed (we can't check,
+    // so we don't block). It's 'invalid' only once the API has answered and the type isn't
+    // there.
     typeRouteState() {
       return (screenType) => {
-        if (this.error) return invalid(this.error);
-        if (!this.loaded) return LOADING;
-        if (this.currentScreenFor(screenType)) return VALID;
+        if (!this.loaded || this.knowsType(screenType)) return VALID;
         return invalid(
           `'${screenType}' is not a valid screen type. Please select one from the menu`,
         );
       };
     },
-    // For routes with :screenType and :screenName (forms): is it the type's current screen, and
-    // is its window open? A closed window is 'invalid' with the API's message.
+    // For form routes (:screenType/:screenName): is it the type's current screen, and is its
+    // window open? Strict: 'loading' until the fetch finishes, 'invalid' if it failed. A
+    // closed window is 'invalid' with the API's message.
     screenRouteState() {
       return (screenName, screenType) => {
         if (this.error) return invalid(this.error);
@@ -75,8 +83,9 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
     },
   },
   actions: {
-    // Fetches once; every caller gets the same request. A failure isn't retried: the route
-    // checks above report LOAD_ERROR, which asks the user to refresh.
+    // Fetches once; every caller gets the same request. A failure isn't retried:
+    // screenRouteState reports LOAD_ERROR, which asks the user to refresh.
+    // `loaded` stays false on failure, so typeRouteState stays permissive.
     load(apiUrl) {
       this.request ??= getSubmissionScreenInfo(apiUrl)
         .then((data) => {

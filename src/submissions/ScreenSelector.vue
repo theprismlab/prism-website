@@ -4,7 +4,10 @@
     :model-value="selectedScreenType"
     :items="screenTypes"
     :placeholder="selectedScreenType ? undefined : 'Select screen'"
-    hide-details
+    :loading="!windowStore.loaded && !windowStore.error"
+    :no-data-text="windowStore.error ? LOAD_ERROR : 'Loading screen types…'"
+    :error-messages="windowStore.error ? LOAD_ERROR : []"
+    hide-details="auto"
     @update:model-value="onScreenChange"
   >
     <template v-if="isFormsRoute" #item="{ item, props }">
@@ -37,9 +40,13 @@
 <script>
   import { useSubmissionWindowStore } from './submission-window-store.js';
 
-  // Dropdown order. Types the API returns that aren't listed here are appended; listed types
-  // the API doesn't return are left out.
+  // Display order for the dropdown; a preference, not a list of what exists. The API decides
+  // which types exist: types it returns that aren't listed here are appended in the API's
+  // order, and listed types it doesn't return are left out.
   const SCREEN_ORDER = ['MTS', 'CPS', 'APS', 'EPS', 'AIR'];
+
+  // Shown under the select, and in its empty menu, when the API failed.
+  const LOAD_ERROR = 'Error: unable to load screens';
 
   // How each submission window status is shown next to the screen name. Any other status is
   // shown as its raw value with underscores as spaces, in the default colour.
@@ -54,6 +61,7 @@
     setup() {
       return {
         windowStore: useSubmissionWindowStore(),
+        LOAD_ERROR,
       };
     },
     data() {
@@ -65,10 +73,10 @@
       isFormsRoute() {
         return this.$route.path.startsWith('/submission-hub/forms');
       },
-      // Until the store loads, show SCREEN_ORDER so the dropdown isn't empty.
+      // Empty until the store loads (the select shows a loading bar) and if the fetch failed
+      // (the select shows LOAD_ERROR beneath it).
       screenTypes() {
-        const known = Object.keys(this.windowStore.types);
-        if (!known.length) return SCREEN_ORDER;
+        const known = this.windowStore.screenTypes;
         return [
           ...SCREEN_ORDER.filter((type) => known.includes(type)),
           ...known.filter((type) => !SCREEN_ORDER.includes(type)),
@@ -99,16 +107,13 @@
       // re-picking the type redirects to the current screen). Whether that screen's window is
       // open doesn't matter here: a closed screen stays selected, because the page shows the
       // closed message.
+      // Either way the URL's type stays selected until the store has loaded, so the select
+      // doesn't flash "unselected" (and matches ScreenGate, which renders while loading).
       selectedScreenType() {
         const screenType = this.$route.params.screenType;
         if (!screenType) return null;
-        if (!this.isFormsRoute) {
-          return this.windowStore.typeRouteState(screenType).state !== 'invalid'
-            ? screenType
-            : null;
-        }
-        // Don't flash "unselected" before the store has loaded.
         if (!this.windowStore.loaded) return screenType;
+        if (!this.isFormsRoute) return this.windowStore.knowsType(screenType) ? screenType : null;
         const currentScreenName = this.windowStore.currentScreenFor(screenType)?.name;
         return currentScreenName === this.$route.params.screenName ? screenType : null;
       },

@@ -2,8 +2,12 @@
   <page>
     <page-section width="wide">
       <prism-page-title>Instructions — {{ screenType }}</prism-page-title>
-      <screen-gate :screen-type="screenType" optimistic>
+      <screen-gate :screen-type="screenType">
         <iframe v-if="pdfUrl" :key="iframeKey" :src="pdfUrl" class="pdf-embed" />
+        <!-- A type the API knows but that has no PDF yet. -->
+        <v-alert v-else type="info" variant="tonal" density="compact" class="mb-4">
+          Test agent instructions for {{ screenType }} aren't available yet.
+        </v-alert>
       </screen-gate>
     </page-section>
   </page>
@@ -20,13 +24,12 @@
       return { pages: [] };
     },
     computed: {
+      // Uppercased by the router, so it can be used as a key directly.
       screenType() {
         return this.$route.params.screenType;
       },
       pdfPath() {
-        return this.screenType
-          ? (PDF_PATHS.TEST_AGENT[this.screenType.toUpperCase()] ?? null)
-          : null;
+        return PDF_PATHS.TEST_AGENT[this.screenType] ?? null;
       },
       flatPages() {
         return flattenOutline(this.pages);

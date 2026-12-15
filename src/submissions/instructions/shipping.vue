@@ -5,7 +5,7 @@
       <!-- <prism-page-title>{{
         currentPage ? currentPage.title : 'Shipping Instructions'
       }}</prism-page-title> -->
-      <screen-gate :screen-type="screenType" optimistic>
+      <screen-gate :screen-type="screenType">
         <iframe :key="iframeKey" :src="pdfUrl" class="pdf-embed" />
       </screen-gate>
     </page-section>

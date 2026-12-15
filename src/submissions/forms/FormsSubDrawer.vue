@@ -65,12 +65,12 @@
         return this.$route.params.screenName;
       },
       // Show the steps only when the form itself would show: the URL's screen is the type's
-      // current screen and its window is open (the same check ScreenGate uses on the page).
+      // current screen and its window is open (the same rule ScreenGate applies on the page).
+      // Also shown while the store loads, so the drawer doesn't flash empty.
       screenSelected() {
         if (!this.screenType || !this.screenName) return false;
-        return (
-          this.windowStore.screenRouteState(this.screenName, this.screenType).state !== 'invalid'
-        );
+        if (!this.windowStore.loaded) return true;
+        return this.windowStore.isWindowOpen(this.screenName, this.screenType);
       },
     },
     mounted() {

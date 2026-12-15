@@ -8,31 +8,27 @@
   >
     {{ screenState.message }}
   </v-alert>
-  <div
-    v-else-if="!optimistic && screenState.state === 'loading'"
-    class="d-flex justify-center pa-8"
-  >
+  <div v-else-if="screenState.state === 'loading'" class="d-flex justify-center pa-8">
     <v-progress-circular indeterminate color="primary" />
   </div>
-  <slot v-else :screen-state="screenState" />
+  <slot v-else />
 </template>
 
 <script>
   import { useSubmissionWindowStore } from './submission-window-store.js';
 
-  // Wraps a screen-specific page: shows an error alert when the route's screen is invalid
-  // (unknown, closed, or the screen info failed to load), otherwise renders the page.
+  // Wraps a screen-specific page and shows an error alert instead of it when the route's
+  // screen is invalid. Which check runs depends on the props:
   //
-  // - Pass only `screen-type` to check a :screenType route (instructions pages).
-  // - Pass `screen-type` and `screen-name` to check a :screenType/:screenName route (forms).
-  // - `optimistic` renders the page while the store is still loading; without it a spinner
-  //   shows until the check resolves.
+  // - `screen-type` only (instructions pages): is it a type the API knows? This check never
+  //   blocks: the page renders while the store loads and if the fetch fails.
+  // - `screen-type` and `screen-name` (the form): is it the type's current screen with an open
+  //   window? A spinner shows until the store has loaded.
   export default {
     name: 'ScreenGate',
     props: {
-      screenType: { type: String, default: null },
+      screenType: { type: String, required: true },
       screenName: { type: String, default: null },
-      optimistic: { type: Boolean, default: false },
     },
     setup() {
       return { windowStore: useSubmissionWindowStore() };
