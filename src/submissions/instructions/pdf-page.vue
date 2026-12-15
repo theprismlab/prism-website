@@ -4,9 +4,9 @@
       <prism-page-title>Instructions — {{ screenType }}</prism-page-title>
       <screen-gate :screen-type="screenType">
         <iframe v-if="pdfUrl" :key="iframeKey" :src="pdfUrl" class="pdf-embed" />
-        <!-- A type the API knows but that has no PDF yet. -->
+        <!-- A type the API knows but that has no PDF for this document yet. -->
         <v-alert v-else type="info" variant="tonal" density="compact" class="mb-4">
-          Test agent instructions for {{ screenType }} aren't available yet.
+          Instructions for {{ screenType }} aren't available yet.
         </v-alert>
       </screen-gate>
     </page-section>
@@ -17,8 +17,17 @@
   import { loadPdfOutline, flattenOutline, PDF_PATHS } from './pdf-outline';
   import ScreenGate from '../ScreenGate.vue';
 
+  // Which PDF each :document shows for a screen type. `null` means there isn't one yet.
+  const PDF_FOR_DOCUMENT = {
+    'test-agent': (screenType) => PDF_PATHS.TEST_AGENT[screenType] ?? null,
+    shipping: () => PDF_PATHS.SHIPPING,
+  };
+
+  // One page for every instructions PDF: /submission-hub/instructions/:screenType/:document.
+  // Shows the PDF in an iframe, scrolled to the section named by the `?dest=` query (see
+  // pdf-outline.js and InstructionsSubDrawer.vue).
   export default {
-    name: 'TestAgentInstructions',
+    name: 'InstructionsPdfPage',
     components: { ScreenGate },
     data() {
       return { pages: [] };
@@ -29,7 +38,7 @@
         return this.$route.params.screenType;
       },
       pdfPath() {
-        return PDF_PATHS.TEST_AGENT[this.screenType] ?? null;
+        return PDF_FOR_DOCUMENT[this.$route.params.document]?.(this.screenType) ?? null;
       },
       flatPages() {
         return flattenOutline(this.pages);

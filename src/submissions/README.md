@@ -23,8 +23,8 @@ layout ([src/layouts/submissions.vue](../layouts/submissions.vue)) and the API h
 |---|---|---|
 | `/submission-hub/overview` | [index.vue](index.vue) | Intro, screening schedule table, how-to-participate sidebar |
 | `/submission-hub/instructions` | [instructions/index.vue](instructions/index.vue) | Prompt to pick a screen type |
-| `/submission-hub/instructions/:screenType/test-agent` | [instructions/test-agent.vue](instructions/test-agent.vue) | The type's test agent instructions PDF |
-| `/submission-hub/instructions/:screenType/shipping` | [instructions/shipping.vue](instructions/shipping.vue) | The shipping instructions PDF (same for every type) |
+| `/submission-hub/instructions/:screenType/test-agent` | [instructions/pdf-page.vue](instructions/pdf-page.vue) | The type's test agent instructions PDF |
+| `/submission-hub/instructions/:screenType/shipping` | [instructions/pdf-page.vue](instructions/pdf-page.vue) | The shipping instructions PDF (same for every type) |
 | `/submission-hub/forms` | [forms/index.vue](forms/index.vue) | Prompt to pick a screen type |
 | `/submission-hub/forms/:screenType/:screenName` | [forms/screen-type.vue](forms/screen-type.vue) | The submission form for one screen |
 | `/submission-hub/quote-and-po` | [quote-and-po.vue](quote-and-po.vue) | How to view and fund a quote in the Broad Quote Portal |
@@ -202,9 +202,11 @@ The Timepoint column is filled in from each screen type's `timePoint` in
 
 ## Instructions
 
-The instruction pages embed PDFs from `public/pdfs/instructions/`. Their paths are in `PDF_PATHS`
-in **[instructions/pdf-outline.js](instructions/pdf-outline.js)**: one test agent PDF per screen
-type, plus one shipping PDF.
+One page, **[instructions/pdf-page.vue](instructions/pdf-page.vue)**, serves every instructions
+route. The URL's `:document` segment (`test-agent` or `shipping`) picks which PDF it embeds, via
+`PDF_FOR_DOCUMENT` in that file. The PDFs live in `public/pdfs/instructions/` and their paths are
+in `PDF_PATHS` in **[instructions/pdf-outline.js](instructions/pdf-outline.js)**: one test agent
+PDF per screen type, plus one shipping PDF.
 
 `loadPdfOutline(url)` reads a PDF's bookmarks with pdf.js (worker at `public/pdf.worker.min.js`)
 and turns them into a nested outline. The sub-drawer lists that outline as links with a
@@ -216,11 +218,14 @@ The section links come from the PDF's bookmarks. A PDF without bookmarks shows n
 only the page itself.
 
 Whether a type is valid is the API's call, the same as on the forms (`typeRouteState`, via
-`<screen-gate>`). The PDFs themselves are static for now: `PDF_PATHS.TEST_AGENT` maps each type
-to its test agent PDF. A type the API knows but that has no PDF shows an "instructions aren't
-available yet" notice instead of the PDF, which is different from the "not a valid screen type"
-alert for an unknown type. When the PDFs move to the API, `PDF_PATHS` is the only thing to
-replace.
+`<screen-gate>`). The PDFs themselves are static for now. A type the API knows but that has no
+PDF for the document shows an "instructions aren't available yet" notice instead of the PDF,
+which is different from the "not a valid screen type" alert for an unknown type. When the PDFs
+move to the API, `PDF_PATHS` and `PDF_FOR_DOCUMENT` are the only things to replace.
+
+To add a document: add its path to `PDF_PATHS`, a resolver to `PDF_FOR_DOCUMENT`, its name to the
+route's `:document(...)` pattern in [src/router/index.js](../router/index.js), and an entry to
+`items` in [instructions/InstructionsSubDrawer.vue](instructions/InstructionsSubDrawer.vue).
 
 ## Submission form
 
@@ -366,8 +371,7 @@ submissions/
 ├── store.js                   Form steps, form data and progress
 ├── instructions/
 │   ├── index.vue              "Pick a screen" page
-│   ├── test-agent.vue         Test agent instructions PDF
-│   ├── shipping.vue           Shipping instructions PDF
+│   ├── pdf-page.vue           The instructions PDF page (test agent and shipping)
 │   ├── InstructionsSubDrawer.vue
 │   └── pdf-outline.js         PDF paths and outline reader
 └── forms/

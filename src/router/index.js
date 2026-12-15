@@ -150,28 +150,16 @@ const routes = [
       `/submission-hub/instructions/${to.params.screenType.toUpperCase()}/test-agent`,
   },
   {
-    path: '/submission-hub/instructions/:screenType/test-agent',
-    component: () => import('@/submissions/instructions/test-agent.vue'),
+    // One page for every instructions PDF; :document picks which (see pdf-page.vue).
+    path: '/submission-hub/instructions/:screenType/:document(test-agent|shipping)',
+    component: () => import('@/submissions/instructions/pdf-page.vue'),
     beforeEnter: upperCaseScreenParams,
     meta: {
       layout: submissionsLayout,
       // breadcrumbs: (route) => [
       //   { title: 'Submissions', to: '/submission-hub' },
       //   { title: 'Instructions', to: '/submission-hub/instructions' },
-      //   { title: `${route.params.screenType} — Test Agent` },
-      // ],
-    },
-  },
-  {
-    path: '/submission-hub/instructions/:screenType/shipping',
-    component: () => import('@/submissions/instructions/shipping.vue'),
-    beforeEnter: upperCaseScreenParams,
-    meta: {
-      layout: submissionsLayout,
-      // breadcrumbs: (route) => [
-      //   { title: 'Submissions', to: '/submission-hub' },
-      //   { title: 'Instructions', to: '/submission-hub/instructions' },
-      //   { title: `${route.params.screenType} — Shipping` },
+      //   { title: `${route.params.screenType} — ${route.params.document}` },
       // ],
     },
   },
