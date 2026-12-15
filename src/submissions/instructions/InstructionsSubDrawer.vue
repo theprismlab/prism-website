@@ -44,11 +44,10 @@
       </template>
     </v-list>
     <div
-      v-if="screenSelected && screenStatusStore.screenFor(screenType)?.status === 'OPEN'"
+      v-if="screenSelected && windowStore.isWindowOpen(resolvedScreenName, screenType)"
       class="submissions-nav-cta-container"
     >
       <v-btn
-        v-if="resolvedScreenName"
         :to="`/submission-hub/forms/${screenType}/${resolvedScreenName}`"
         variant="outlined"
         color="primary-base"
@@ -66,14 +65,14 @@
   import SubDrawer from '../SubDrawer.vue';
   import ScreenSelector from '../ScreenSelector.vue';
   import { loadPdfOutline, flattenOutline, PDF_PATHS } from './pdf-outline.js';
-  import { useScreenStatusStore } from '../screen-status-store.js';
+  import { useSubmissionWindowStore } from '../submission-window-store.js';
 
   export default {
     name: 'InstructionsSubDrawer',
     components: { SubDrawer, ScreenSelector },
     setup() {
       return {
-        screenStatusStore: useScreenStatusStore(),
+        windowStore: useSubmissionWindowStore(),
       };
     },
     data() {
@@ -91,10 +90,10 @@
       // one the API knows about.
       screenSelected() {
         if (!this.screenType) return false;
-        return this.screenStatusStore.typeRouteState(this.screenType).state !== 'invalid';
+        return this.windowStore.typeRouteState(this.screenType).state !== 'invalid';
       },
       resolvedScreenName() {
-        return this.screenStatusStore.screenFor(this.screenType)?.name;
+        return this.windowStore.currentScreenFor(this.screenType)?.name;
       },
       testAgentPdf() {
         return this.screenType
@@ -148,7 +147,7 @@
       },
     },
     mounted() {
-      this.screenStatusStore.load(import.meta.env.VITE_API_URL);
+      this.windowStore.load(import.meta.env.VITE_API_URL);
     },
     methods: {
       flattenOutline,

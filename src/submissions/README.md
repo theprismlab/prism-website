@@ -13,7 +13,9 @@ layout ([src/layouts/submissions.vue](../layouts/submissions.vue)) and the API h
 | **Screen type** | A kind of PRISM screen. Matches the keys in [src/utils/assays.js](../utils/assays.js). | `MTS`, `CPS`, `APS`, `EPS`, `AIR` |
 | **Screen name** | One specific run of a screen type. | `MTS035` |
 | **Current screen** | The screen name the API reports for a type. Forms can only be filled in for this one. | `MTS035` for `MTS` |
-| **Submission window** | The period a current screen accepts submissions. The API reports its status: `OPEN`, `CLOSE`, `MAX_CAPACITY`, and so on. | |
+| **Submission window** | The period a current screen accepts submissions. | |
+| **Submission window status** | Whether a screen can take submissions right now. Comes from the API, for each type's current screen only. Decides whether the form can be used. | `OPEN`, `CLOSE`, `MAX_CAPACITY` |
+| **Screen status** | Where a screen is in its lifecycle. Written in `schedule.js`, except `WINDOW_OPEN`, which comes from the submission window status. Shown in the schedule table. | `SCHEDULED`, `WINDOW_OPEN`, `IN_PROGRESS`, `DATA_DELIVERED` |
 
 ## Pages
 
@@ -56,8 +58,8 @@ appended. Picking a type:
 - on an instructions page, swaps the type in the URL and keeps the same page;
 - on a forms page, goes to `/submission-hub/forms/:type/:currentScreen`.
 
-On forms pages each option also shows the type's current screen name and its window status
-(teal OPEN, orange MAX CAPACITY, red CLOSED).
+On forms pages each option also shows the type's current screen name and its submission window
+status (teal OPEN, orange MAX CAPACITY, red CLOSED).
 
 A type shows as selected when:
 
@@ -65,7 +67,11 @@ A type shows as selected when:
 - on a forms page, the URL's `:screen` is the type's current screen. This holds even when its
   window is closed, because the page itself shows the closed message.
 
-## Screen status
+## Submission window status
+
+Submission window status says whether a screen can take submissions right now. It controls
+access to the forms, and it's the only source for the schedule table's `WINDOW_OPEN` screen
+status.
 
 ### Where it comes from
 
@@ -80,21 +86,24 @@ an object keyed by screen type. Each entry holds the type's current screen and i
 }
 ```
 
-Some types come back with a `_SEQ` suffix (`MTS_SEQ`); the store keeps them under the plain type
-(`MTS`).
+The store renames each entry's fields to `{ name, windowStatus, windowMessage }`, so code that
+reads them always says which status it means. Some types come back with a `_SEQ` suffix
+(`MTS_SEQ`); the store keeps them under the plain type (`MTS`).
 
-### The store: [screen-status-store.js](screen-status-store.js)
+### The store: [submission-window-store.js](submission-window-store.js)
 
-`useScreenStatusStore()` holds that response and answers questions about it.
+`useSubmissionWindowStore()` (used as `windowStore` in components) holds that response and
+answers questions about it.
 
 | Member | Returns |
 |---|---|
-| `load(apiUrl)` | Fetches the screen info once. Every caller gets the same request, so each component calls it on mount without causing extra requests. |
-| `types` | The API response, keyed by uppercase type. |
+| `load(apiUrl)` | Fetches the window info once. Every caller gets the same request, so each component calls it on mount without causing extra requests. |
+| `types` | The current screen for each type, keyed by uppercase type. |
 | `loaded`, `error` | Whether the fetch finished, and the error message if it failed. |
-| `screenFor(type)` | The type's record `{ name, status, message, ... }`, or `null`. Case-insensitive. |
-| `typeRouteState(type)` | For pages with only `:screenType`: is it a known type? |
-| `screenRouteState(screenName, type)` | For pages with `:screenType/:screen`: is it the type's current screen, and is its window `OPEN`? |
+| `currentScreenFor(screenType)` | The type's current screen `{ name, windowStatus, windowMessage }`, or `null`. Case-insensitive. |
+| `isWindowOpen(screenName, screenType)` | `true` when the screen is its type's current screen and its `windowStatus` is `OPEN`. The single rule for "open"; see below. |
+| `typeRouteState(screenType)` | For pages with only `:screenType`: is it a known type? |
+| `screenRouteState(screenName, screenType)` | For pages with `:screenType/:screen`: is it the type's current screen, and is its window open? |
 
 The two route checks return `{ state, message }`, where `state` is one of:
 
@@ -120,47 +129,53 @@ the route check is `'invalid'`, otherwise it renders the page.
 <screen-gate :screen-type="screenType" :screen-name="screenName"> ... </screen-gate>
 ```
 
-### Where "open" is used
+### Where "open" is decided
+
+Everything that depends on an open window goes through `isWindowOpen`, so the forms and the
+schedule table always agree.
 
 | Place | Rule |
 |---|---|
-| Form page and Forms steps drawer | Shown only when `screenRouteState` is `'valid'` (the steps also show while loading). |
-| Schedule table | A screen name links to its form when `screenRouteState` is `'valid'`, and the row's status shows "Window Open". |
-| "Start Form" button | Shown when the type's `status` is `OPEN`. |
-| Dropdown labels | Show the API's `status` for each type. |
+| Form page and Forms steps drawer | Shown only when `screenRouteState` is `'valid'`, which uses `isWindowOpen` (the steps also show while loading). |
+| Schedule table | A screen whose `isWindowOpen` is `true` links to its form, and its row's screen status shows `WINDOW_OPEN`. |
+| "Start Form" button | Shown when `isWindowOpen` is `true` for the type's current screen. |
+| Dropdown labels | Show each type's `windowStatus` (teal OPEN, orange MAX CAPACITY, red CLOSED). |
 
-## Screening schedule
+## Screen status and the screening schedule
 
-The schedule table on the overview page is **[ScheduleTable.vue](ScheduleTable.vue)**. Its rows
-come from **[schedule.js](schedule.js)**, which is edited by hand.
+Screen status says where a screen is in its lifecycle. It's shown in the schedule table on the
+overview page, **[ScheduleTable.vue](ScheduleTable.vue)**, whose rows come from
+**[schedule.js](schedule.js)**, edited by hand.
 
 ```js
 export const SCHEDULE = [
   {
     screens: [
-      { screen_type: 'MTS', screen_name: 'MTS036' },
-      { screen_type: 'CPS', screen_name: 'CPS018' },
+      { screenType: 'MTS', screenName: 'MTS036' },
+      { screenType: 'CPS', screenName: 'CPS018' },
     ],
-    submission_window: 'June',
-    status: 'SCHEDULED',
+    submissionWindow: 'June',
+    screenStatus: 'SCHEDULED',
   },
 ];
 ```
 
 - `screens`: one or more screens that share a submission window, shown in one row.
-- `submission_window`: shown exactly as written.
-- `status`: one of the statuses below.
+- `submissionWindow`: shown exactly as written.
+- `screenStatus`: one of the stages below, in lifecycle order.
 
-| `status` | Chip |
-|---|---|
-| `SCHEDULED` | grey "Scheduled" |
-| `IN-PROGRESS` | yellow "In Progress" |
-| `DATA_DELIVERED` | blue "Data Delivered" |
+| `screenStatus` | Chip | Set by |
+|---|---|---|
+| `SCHEDULED` | grey "Scheduled" | `schedule.js`: the window hasn't opened yet |
+| `WINDOW_OPEN` | teal "Window Open" | The submission window status. **Never write it in `schedule.js`.** |
+| `IN_PROGRESS` | yellow "In Progress" | `schedule.js`: the window has closed and the screen is running |
+| `DATA_DELIVERED` | blue "Data Delivered" | `schedule.js`: data has been delivered |
 
-**Never set `OPEN` in `schedule.js`.** A row shows "Window Open" only when the API reports one
-of its screens as the current, open screen. That overrides the row's `status`, and each open
-screen's name becomes a link to its form. When the window closes, the row goes back to its
-written `status`.
+While `isWindowOpen` is `true` for any screen in a row, the row shows `WINDOW_OPEN` in place of
+its written `screenStatus`, and each open screen's name links to its form. When the window
+closes, the row goes back to its written `screenStatus`. The API only reports each type's current
+screen, so it can't tell the table that a closed screen is now running: change that row from
+`SCHEDULED` to `IN_PROGRESS` by hand.
 
 The Timepoint column is filled in from each screen type's `time_point` in
 [src/utils/assays.js](../utils/assays.js).
@@ -260,14 +275,15 @@ their first argument. Each request first fetches a temporary API key and sends i
 
 | Function | Endpoint | Used by |
 |---|---|---|
-| `getSubmissionScreenInfo` | `GET prism_screens/submission-screen-info` | Screen status store |
+| `getSubmissionScreenInfo` | `GET prism_screens/submission-screen-info` | Submission window store |
 | `getCollaboratorList` | `GET mts_institutions` | Institution step |
 | `postSubmission` | `POST mts_compound_submissions/createSubmission` | Review step |
 
 ## Common tasks
 
-**Update the schedule.** Edit `SCHEDULE` in [schedule.js](schedule.js). Leave out `OPEN`; it
-comes from the API.
+**Update the schedule.** Edit `SCHEDULE` in [schedule.js](schedule.js). Never write
+`WINDOW_OPEN`; it comes from the submission window status. When a row's window closes, change its
+`screenStatus` from `SCHEDULED` to `IN_PROGRESS`, and to `DATA_DELIVERED` once data is delivered.
 
 **Replace an instructions PDF.** Add the new file to `public/pdfs/instructions/` and update its
 path in `PDF_PATHS` in [instructions/pdf-outline.js](instructions/pdf-outline.js).
@@ -302,8 +318,8 @@ submissions/
 ├── ScheduleTable.vue          Schedule table (overview)
 ├── schedule.js                Schedule rows, edited by hand
 ├── quote-and-po.vue           Quote & PO page
-├── screen-status-store.js     Current screens and window status from the API
-├── ScreenGate.vue             Shows an alert or the page, based on screen status
+├── submission-window-store.js Current screens and submission window status from the API
+├── ScreenGate.vue             Shows an alert or the page, based on the submission window
 ├── ScreenSelector.vue         Screen type dropdown
 ├── SubmissionsDrawer.vue      Main hub nav
 ├── SubDrawer.vue              Shell for the instructions/forms drawers

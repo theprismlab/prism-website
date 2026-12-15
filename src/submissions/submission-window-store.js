@@ -15,11 +15,15 @@ function stripSeqSuffix(type) {
   return type.endsWith('_SEQ') ? type.slice(0, -'_SEQ'.length) : type;
 }
 
-// What the API says about each submission type, keyed by type (e.g. 'MTS'):
-//   name            the type's current screen (e.g. 'MTS035')
-//   status/message  whether that screen accepts submissions (OPEN, CLOSE, MAX_CAPACITY, ...)
-//                   and the message to show when it doesn't
-export const useScreenStatusStore = defineStore('screenStatus', {
+// Submission window status from the API: whether a screen can take submissions right now.
+// Keyed by screen type (e.g. 'MTS'); each type has one current screen:
+//   name           the current screen's name (e.g. 'MTS035')
+//   windowStatus   its submission window status: OPEN, CLOSE, MAX_CAPACITY, ...
+//   windowMessage  the API's message for that status, shown when the window isn't OPEN
+//
+// Not to be confused with screen status (scheduled, in progress, data delivered), which is a
+// screen's place in its lifecycle and lives in schedule.js.
+export const useSubmissionWindowStore = defineStore('submissionWindow', {
   state: () => ({
     types: {},
     loaded: false,
@@ -27,31 +31,40 @@ export const useScreenStatusStore = defineStore('screenStatus', {
     request: null,
   }),
   getters: {
-    // The type's record ({ name, status, message, ... }), or null for an unknown/empty type.
-    screenFor: (state) => (screenType) =>
+    // The type's current screen ({ name, windowStatus, windowMessage }), or null.
+    currentScreenFor: (state) => (screenType) =>
       screenType ? (state.types[screenType.toUpperCase()] ?? null) : null,
+    // The one rule for "can this screen take submissions now": it's its type's current screen
+    // and that window is OPEN. The forms, the schedule table and the Start Form button all use
+    // it, so they always agree.
+    isWindowOpen() {
+      return (screenName, screenType) => {
+        const screen = this.currentScreenFor(screenType);
+        return !!screenName && screen?.name === screenName && screen.windowStatus === 'OPEN';
+      };
+    },
     // For routes with only :screenType (instructions): is it a known type?
     typeRouteState() {
       return (screenType) => {
         if (this.error) return invalid(this.error);
         if (!this.loaded) return LOADING;
-        if (this.screenFor(screenType)) return VALID;
+        if (this.currentScreenFor(screenType)) return VALID;
         return invalid(`'${screenType}' is not a valid screen type. Please select one from the menu`);
       };
     },
     // For routes with :screenType and :screen (forms): is it the type's current screen, and is
-    // its window OPEN? A closed window is 'invalid' with the API's message.
+    // its window open? A closed window is 'invalid' with the API's message.
     screenRouteState() {
       return (screenName, screenType) => {
         if (this.error) return invalid(this.error);
         if (!this.loaded) return LOADING;
-        const screen = this.screenFor(screenType);
+        const screen = this.currentScreenFor(screenType);
         if (!screenName || screen?.name !== screenName) {
           return invalid(
             `Screen '${screenName}' is not associated with submission type '${screenType}'`,
           );
         }
-        return screen.status === 'OPEN' ? VALID : invalid(screen.message);
+        return this.isWindowOpen(screenName, screenType) ? VALID : invalid(screen.windowMessage);
       };
     },
   },
@@ -61,17 +74,18 @@ export const useScreenStatusStore = defineStore('screenStatus', {
     load(apiUrl) {
       this.request ??= getSubmissionScreenInfo(apiUrl)
         .then((data) => {
-          // Keyed by type, e.g. { AIR: {...}, MTS_SEQ: {...} }.
+          // The API's response is keyed by type, e.g. { AIR: {...}, MTS_SEQ: {...} }, with
+          // each entry's window status and message in `status` and `message`.
           this.types = Object.fromEntries(
             Object.entries(data ?? {}).map(([type, info]) => [
               stripSeqSuffix(type).toUpperCase(),
-              info,
+              { name: info?.name, windowStatus: info?.status, windowMessage: info?.message },
             ]),
           );
           this.loaded = true;
         })
         .catch((e) => {
-          console.error('Failed to load screen info', e);
+          console.error('Failed to load submission window info', e);
           this.error = LOAD_ERROR;
         });
       return this.request;

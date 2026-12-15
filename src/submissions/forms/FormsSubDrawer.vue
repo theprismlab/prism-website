@@ -46,13 +46,13 @@
   import SubDrawer from '../SubDrawer.vue';
   import ScreenSelector from '../ScreenSelector.vue';
   import { FORM_STEPS, useFormProgressStore } from '../store.js';
-  import { useScreenStatusStore } from '../screen-status-store.js';
+  import { useSubmissionWindowStore } from '../submission-window-store.js';
 
   export default {
     name: 'FormsSubDrawer',
     components: { SubDrawer, ScreenSelector },
     setup() {
-      return { formStore: useFormProgressStore(), screenStatusStore: useScreenStatusStore() };
+      return { formStore: useFormProgressStore(), windowStore: useSubmissionWindowStore() };
     },
     data() {
       return { steps: FORM_STEPS };
@@ -69,13 +69,13 @@
       screenSelected() {
         if (!this.screenType || !this.screenName) return false;
         return (
-          this.screenStatusStore.screenRouteState(this.screenName, this.screenType).state !==
+          this.windowStore.screenRouteState(this.screenName, this.screenType).state !==
           'invalid'
         );
       },
     },
     mounted() {
-      this.screenStatusStore.load(import.meta.env.VITE_API_URL);
+      this.windowStore.load(import.meta.env.VITE_API_URL);
     },
     methods: {
       stepStatus(i) {

@@ -1,31 +1,37 @@
 // Screening schedule shown in the Submission Hub table (ScheduleTable.vue). One entry per table
-// row; a row can hold several screens that share a submission window. Statuses are hardcoded
-// (SCHEDULED, IN-PROGRESS, DATA_DELIVERED) except OPEN, which is never set here: the table
-// shows OPEN, and links the screen names, only when the API reports a screen open.
+// row; a row can hold several screens that share a submission window.
+//
+// screenStatus is where the screens are in their lifecycle:
+//   SCHEDULED       submission window hasn't opened yet
+//   WINDOW_OPEN     never set here: shown automatically while the API reports the window open
+//   IN_PROGRESS     window has closed and the screen is running
+//   DATA_DELIVERED  data has been delivered
+// When a row's window closes, the table goes back to the screenStatus written here, so change it
+// from SCHEDULED to IN_PROGRESS at that point.
 export const SCHEDULE = [
   {
-    screens: [{ screen_type: 'MTS', screen_name: 'MTS035' }],
-    submission_window: 'January 11–22',
-    status: 'SCHEDULED',
+    screens: [{ screenType: 'MTS', screenName: 'MTS035' }],
+    submissionWindow: 'January 11–22',
+    screenStatus: 'SCHEDULED',
   },
   {
-    screens: [{ screen_type: 'EPS', screen_name: 'EPS010' }],
-    submission_window: 'April',
-    status: 'SCHEDULED',
+    screens: [{ screenType: 'EPS', screenName: 'EPS010' }],
+    submissionWindow: 'April',
+    screenStatus: 'SCHEDULED',
   },
   {
     screens: [
-      { screen_type: 'MTS', screen_name: 'MTS036' },
-      { screen_type: 'CPS', screen_name: 'CPS018' },
-      { screen_type: 'APS', screen_name: 'APS010' },
-      { screen_type: 'AIR', screen_name: 'AIR004' },
+      { screenType: 'MTS', screenName: 'MTS036' },
+      { screenType: 'CPS', screenName: 'CPS018' },
+      { screenType: 'APS', screenName: 'APS010' },
+      { screenType: 'AIR', screenName: 'AIR004' },
     ],
-    submission_window: 'June',
-    status: 'SCHEDULED',
+    submissionWindow: 'June',
+    screenStatus: 'SCHEDULED',
   },
   // {
-  //   screens: [{ screen_type: 'EPS', screen_name: 'EPS009 (PR1000)' }],
-  //   submission_window: 'November 2–13',
-  //   status: 'IN-PROGRESS',
+  //   screens: [{ screenType: 'EPS', screenName: 'EPS009 (PR1000)' }],
+  //   submissionWindow: 'November 2–13',
+  //   screenStatus: 'IN_PROGRESS',
   // },
 ];

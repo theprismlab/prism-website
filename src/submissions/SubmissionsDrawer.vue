@@ -25,14 +25,14 @@
 
 <script>
   import { useFormProgressStore } from './store';
-  import { useScreenStatusStore } from './screen-status-store.js';
+  import { useSubmissionWindowStore } from './submission-window-store.js';
 
   export default {
     name: 'SubmissionsDrawer',
     setup() {
       return {
         formStore: useFormProgressStore(),
-        screenStatusStore: useScreenStatusStore(),
+        windowStore: useSubmissionWindowStore(),
       };
     },
     data() {
@@ -41,15 +41,15 @@
       };
     },
     mounted() {
-      this.screenStatusStore.load(import.meta.env.VITE_API_URL);
+      this.windowStore.load(import.meta.env.VITE_API_URL);
     },
     watch: {
       // Remember the last screen type so the Instructions/Forms links keep it on pages whose
       // URL has none (e.g. the overview).
       '$route.params.screenType': {
         immediate: true,
-        handler(screen) {
-          this.formStore.setLastScreenType(screen);
+        handler(screenType) {
+          this.formStore.setLastScreenType(screenType);
         },
       },
     },
@@ -64,7 +64,7 @@
         return this.$route.params.screenType || this.formStore.lastScreenType;
       },
       resolvedScreenName() {
-        return this.screenStatusStore.screenFor(this.screenType)?.name;
+        return this.windowStore.currentScreenFor(this.screenType)?.name;
       },
       isSubSection() {
         const path = this.$route.path;

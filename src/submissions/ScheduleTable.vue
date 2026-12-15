@@ -7,19 +7,23 @@
     id="submission-hub__schedule-table"
   >
     <template #item.screens="{ item }">
-      <template v-for="(screen, i) in item.screens" :key="screen.screen_name">
+      <template v-for="(screen, i) in item.screens" :key="screen.screenName">
         <router-link
-          v-if="screen.open"
-          :to="`/submission-hub/forms/${screen.screen_type}/${screen.screen_name}`"
-          >{{ screen.screen_name }}</router-link
+          v-if="screen.windowOpen"
+          :to="`/submission-hub/forms/${screen.screenType}/${screen.screenName}`"
+          >{{ screen.screenName }}</router-link
         >
-        <span v-else>{{ screen.screen_name }}</span>
+        <span v-else>{{ screen.screenName }}</span>
         <span v-if="i < item.screens.length - 1">, </span>
       </template>
     </template>
-    <template #item.status="{ item }">
-      <v-chip :color="statuses[item.status]?.color ?? 'default'" size="small" variant="flat">
-        {{ statuses[item.status]?.label ?? item.status }}
+    <template #item.screenStatus="{ item }">
+      <v-chip
+        :color="screenStatuses[item.screenStatus]?.color ?? 'default'"
+        size="small"
+        variant="flat"
+      >
+        {{ screenStatuses[item.screenStatus]?.label ?? item.screenStatus }}
       </v-chip>
     </template>
   </v-data-table>
@@ -28,55 +32,56 @@
 <script>
   import { ASSAYS } from '@/utils/assays';
   import { SCHEDULE } from './schedule.js';
-  import { useScreenStatusStore } from './screen-status-store.js';
+  import { useSubmissionWindowStore } from './submission-window-store.js';
+
+  // Screen status: where a screen is in its lifecycle, in order. Label and chip colour for each.
+  const SCREEN_STATUSES = {
+    SCHEDULED: { label: 'Scheduled', color: 'grey' },
+    WINDOW_OPEN: { label: 'Window Open', color: 'teal-accent-4' },
+    IN_PROGRESS: { label: 'In Progress', color: 'yellow-darken-2' },
+    DATA_DELIVERED: { label: 'Data Delivered', color: 'blue' },
+  };
 
   export default {
     name: 'ScheduleTable',
     setup() {
-      return { screenStatusStore: useScreenStatusStore() };
+      return { windowStore: useSubmissionWindowStore() };
     },
     data() {
       return {
         headers: [
           { title: 'Screen Name', key: 'screens', sortable: false },
-          { title: 'Timepoint', key: 'time_point', sortable: false },
-          { title: 'Submission Window', key: 'submission_window', sortable: false },
-          { title: 'Screen Status', key: 'status', sortable: false },
+          { title: 'Timepoint', key: 'timePoint', sortable: false },
+          { title: 'Submission Window', key: 'submissionWindow', sortable: false },
+          { title: 'Screen Status', key: 'screenStatus', sortable: false },
         ],
-        // Label and chip colour for each status the table can show.
-        statuses: {
-          OPEN: { label: 'Window Open', color: 'teal-accent-4' },
-          'IN-PROGRESS': { label: 'In Progress', color: 'yellow-darken-2' },
-          SCHEDULED: { label: 'Scheduled', color: 'grey' },
-          DATA_DELIVERED: { label: 'Data Delivered', color: 'blue' },
-        },
+        screenStatuses: SCREEN_STATUSES,
       };
     },
     computed: {
-      // A screen is open only when it's both its type's current screen and that type's
-      // submission window is OPEN per the API: the same check form validation and the nav
-      // drawers use. A row shows OPEN when any of its screens is open, overriding the
-      // hardcoded status, and only open screens link to their form.
+      // Each screen's windowOpen comes from the submission window store's isWindowOpen, the
+      // same rule the forms use. A row's screen status is WINDOW_OPEN while any of its screens'
+      // windows is open (overriding the status in schedule.js), and only those screens link to
+      // their form.
       rows() {
-        const stateFor = this.screenStatusStore.screenRouteState;
         return SCHEDULE.map((row) => {
           const screens = row.screens.map((screen) => ({
             ...screen,
-            open: stateFor(screen.screen_name, screen.screen_type).state === 'valid',
+            windowOpen: this.windowStore.isWindowOpen(screen.screenName, screen.screenType),
           }));
           return {
             ...row,
             screens,
-            time_point: [
-              ...new Set(screens.map((s) => ASSAYS[s.screen_type]?.time_point).filter(Boolean)),
+            timePoint: [
+              ...new Set(screens.map((s) => ASSAYS[s.screenType]?.time_point).filter(Boolean)),
             ].join(', '),
-            status: screens.some((s) => s.open) ? 'OPEN' : row.status,
+            screenStatus: screens.some((s) => s.windowOpen) ? 'WINDOW_OPEN' : row.screenStatus,
           };
         });
       },
     },
     mounted() {
-      this.screenStatusStore.load(import.meta.env.VITE_API_URL);
+      this.windowStore.load(import.meta.env.VITE_API_URL);
     },
   };
 </script>

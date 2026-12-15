@@ -18,7 +18,7 @@
 </template>
 
 <script>
-  import { useScreenStatusStore } from './screen-status-store.js';
+  import { useSubmissionWindowStore } from './submission-window-store.js';
 
   // Wraps a screen-specific page: shows an error alert when the route's screen is invalid
   // (unknown, closed, or the screen info failed to load), otherwise renders the page.
@@ -35,17 +35,17 @@
       optimistic: { type: Boolean, default: false },
     },
     setup() {
-      return { screenStatusStore: useScreenStatusStore() };
+      return { windowStore: useSubmissionWindowStore() };
     },
     computed: {
       screenState() {
         return this.screenName
-          ? this.screenStatusStore.screenRouteState(this.screenName, this.screenType)
-          : this.screenStatusStore.typeRouteState(this.screenType);
+          ? this.windowStore.screenRouteState(this.screenName, this.screenType)
+          : this.windowStore.typeRouteState(this.screenType);
       },
     },
     mounted() {
-      this.screenStatusStore.load(import.meta.env.VITE_API_URL);
+      this.windowStore.load(import.meta.env.VITE_API_URL);
     },
   };
 </script>
