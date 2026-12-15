@@ -58,11 +58,11 @@
       // drawers use. A row shows OPEN when any of its screens is open, overriding the
       // hardcoded status, and only open screens link to their form.
       rows() {
-        const stateFor = this.screenStatusStore.screenRouteStateFor;
+        const stateFor = this.screenStatusStore.screenRouteState;
         return SCHEDULE.map((row) => {
           const screens = row.screens.map((screen) => ({
             ...screen,
-            open: stateFor(screen.screen_name, screen.screen_type).status === 'valid',
+            open: stateFor(screen.screen_name, screen.screen_type).state === 'valid',
           }));
           return {
             ...row,

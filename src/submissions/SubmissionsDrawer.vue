@@ -44,6 +44,8 @@
       this.screenStatusStore.load(import.meta.env.VITE_API_URL);
     },
     watch: {
+      // Remember the last screen type so the Instructions/Forms links keep it on pages whose
+      // URL has none (e.g. the overview).
       '$route.params.screenType': {
         immediate: true,
         handler(screen) {
@@ -62,7 +64,7 @@
         return this.$route.params.screenType || this.formStore.lastScreenType;
       },
       resolvedScreenName() {
-        return this.screenStatusStore.activeScreenNameFor(this.screenType);
+        return this.screenStatusStore.screenFor(this.screenType)?.name;
       },
       isSubSection() {
         const path = this.$route.path;

@@ -57,14 +57,6 @@
     data() {
       return { steps: FORM_STEPS };
     },
-    watch: {
-      '$route.params.screenType': {
-        immediate: true,
-        handler(screen) {
-          this.formStore.setLastScreenType(screen);
-        },
-      },
-    },
     computed: {
       screenType() {
         return this.$route.params.screenType;
@@ -72,13 +64,12 @@
       screenName() {
         return this.$route.params.screen;
       },
-      // Steps only mean something once a genuinely valid, currently-open screen is resolved
-      // (same check screen-type.vue gates the form itself on) — not merely because :screenType
-      // and :screen segments exist in the URL, which a stale/bogus deep link would still have.
+      // Show the steps only when the form itself would show: the URL's screen is the type's
+      // current screen and its window is open (the same check ScreenGate uses on the page).
       screenSelected() {
         if (!this.screenType || !this.screenName) return false;
         return (
-          this.screenStatusStore.screenRouteStateFor(this.screenName, this.screenType).status !==
+          this.screenStatusStore.screenRouteState(this.screenName, this.screenType).state !==
           'invalid'
         );
       },

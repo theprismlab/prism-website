@@ -2,46 +2,33 @@
   <v-select
     v-model:menu="menuOpen"
     :model-value="selectedScreenType"
-    :items="screens"
+    :items="screenTypes"
     :placeholder="selectedScreenType ? undefined : 'Select screen'"
     hide-details
     @update:model-value="onScreenChange"
   >
-    <template
-      v-if="isFormsRoute"
-      #item="{ item, props }"
-    >
+    <template v-if="isFormsRoute" #item="{ item, props }">
       <v-list-item v-bind="props">
         <template #title>
           {{ item.raw }}
-          <span
-            v-if="screenNameFor(item.raw)"
-            class="screen-selector__name"
-          >{{ screenNameFor(item.raw) }}
+          <span v-if="details[item.raw].name" class="screen-selector__name"
+            >{{ details[item.raw].name }}
             <span
-              v-if="screenStatusStore.windowStatusFor(item.raw)?.status"
+              v-if="details[item.raw].statusLabel"
               class="screen-selector__status"
-              :style="{
-                color: statusColors[screenStatusStore.windowStatusFor(item.raw)?.status],
-              }"
+              :style="{ color: details[item.raw].statusColor }"
             >
-              ({{ formattedWindowStatusFor(item.raw) }})
+              ({{ details[item.raw].statusLabel }})
             </span>
           </span>
         </template>
       </v-list-item>
     </template>
 
-    <template
-      v-if="isFormsRoute"
-      #selection="{ item }"
-    >
+    <template v-if="isFormsRoute" #selection="{ item }">
       {{ item.raw }}
-      <span
-        v-if="screenNameFor(item.raw)"
-        class="screen-selector__name"
-      >
-        {{ screenNameFor(item.raw) }}
+      <span v-if="screenStatusStore.screenFor(item.raw)?.name" class="screen-selector__name">
+        {{ screenStatusStore.screenFor(item.raw).name }}
       </span>
     </template>
   </v-select>
@@ -50,11 +37,17 @@
 <script>
   import { useScreenStatusStore } from './screen-status-store.js';
 
-  // Preferred display order for the dropdown. Not the source of truth for which types are
-  // valid — that's screenStatusStore's statuses map (populated from the API). This just orders
-  // whatever the store knows about; a type the API stops returning drops out automatically, and
-  // one the store starts returning that isn't listed here still shows up (appended).
+  // Dropdown order. Types the API returns that aren't listed here are appended; listed types
+  // the API doesn't return are left out.
   const SCREEN_ORDER = ['MTS', 'CPS', 'APS', 'EPS', 'AIR'];
+
+  // How each API window status is shown next to the screen name. Any other status is shown as
+  // its raw value with underscores as spaces, in the default colour.
+  const STATUS_DISPLAY = {
+    OPEN: { label: 'OPEN', color: 'var(--prism-color-teal-accent-4)' },
+    MAX_CAPACITY: { label: 'MAX CAPACITY', color: 'var(--prism-color-orange-accent-4)' },
+    CLOSE: { label: 'CLOSED', color: 'var(--prism-color-red-accent-3)' },
+  };
 
   export default {
     name: 'ScreenSelector',
@@ -69,44 +62,52 @@
       };
     },
     computed: {
-      // Before the store has loaded, statuses is empty — fall back to SCREEN_ORDER so the
-      // dropdown isn't blank while the first fetch is in flight.
-      screens() {
-        const known = Object.keys(this.screenStatusStore.statuses);
+      isFormsRoute() {
+        return this.$route.path.startsWith('/submission-hub/forms');
+      },
+      // Until the store loads, show SCREEN_ORDER so the dropdown isn't empty.
+      screenTypes() {
+        const known = Object.keys(this.screenStatusStore.types);
         if (!known.length) return SCREEN_ORDER;
         return [
           ...SCREEN_ORDER.filter((type) => known.includes(type)),
           ...known.filter((type) => !SCREEN_ORDER.includes(type)),
         ];
       },
-      statusColors() {
-        return {
-          OPEN: 'var(--prism-color-teal-accent-4)',
-          MAX_CAPACITY: 'var(--prism-color-orange-accent-4)',
-          CLOSE: 'var(--prism-color-red-accent-3)',
-        };
+      // Per dropdown type: current screen name and its window status label/colour.
+      details() {
+        return Object.fromEntries(
+          this.screenTypes.map((type) => {
+            const screen = this.screenStatusStore.screenFor(type);
+            const display = STATUS_DISPLAY[screen?.status];
+            return [
+              type,
+              {
+                name: screen?.name,
+                statusLabel:
+                  screen?.status && (display?.label ?? screen.status.replace(/_/g, ' ')),
+                statusColor: display?.color,
+              },
+            ];
+          }),
+        );
       },
-      // Only reports the type as "selected" when the URL's specific :screen segment is the
-      // one currently valid for that type — not merely because a screenType segment exists.
-      // Otherwise a stale/bogus screen name (e.g. a since-closed screen, or a typo) would
-      // still show its type as selected, which both looks wrong and means re-picking that
-      // same type is a no-op change, leaving onScreenChange's resolve-and-redirect stuck.
+      // Instructions routes: the type is selected if the API knows it.
+      // Forms routes: the type is selected only if the URL's :screen is the type's current
+      // screen, so a stale or mistyped screen name shows nothing selected (and re-picking the
+      // type redirects to the current screen). Whether that screen's window is open doesn't
+      // matter here: a closed screen stays selected, because the page shows the closed message.
       selectedScreenType() {
         const type = this.$route.params.screenType;
         if (!type) return null;
-        // Instructions routes only carry :screenType, no :screen to validate against —
-        // screenStatusStore's keys are the canonical list of known types for that check.
-        if (!this.$route.path.startsWith('/submission-hub/forms')) {
-          return this.screenStatusStore.typeRouteStateFor(type).status !== 'invalid' ? type : null;
+        if (!this.isFormsRoute) {
+          return this.screenStatusStore.typeRouteState(type).state !== 'invalid' ? type : null;
         }
-        // Don't flash "unselected" while the store is still loading for the first time.
+        // Don't flash "unselected" before the store has loaded.
         if (!this.screenStatusStore.loaded) return type;
-        return this.screenStatusStore.activeScreenNameFor(type) === this.$route.params.screen
+        return this.screenStatusStore.screenFor(type)?.name === this.$route.params.screen
           ? type
           : null;
-      },
-      isFormsRoute() {
-        return this.$route.path.startsWith('/submission-hub/forms');
       },
     },
     mounted() {
@@ -118,38 +119,25 @@
       }
     },
     methods: {
-      formattedWindowStatusFor(screenType) {
-        // parse status CLOSE to CLOSED, "_" to " "
-        const status = this.screenStatusStore.windowStatusFor(screenType)?.status;
-        if (status === 'CLOSE') {
-          return 'CLOSED';
-        }
-        return status ? status.replace('_', ' ') : '';
-      },
-      screenNameFor(screenType) {
-        return this.screenStatusStore.activeScreenNameFor(screenType);
-      },
-      async onScreenChange(screen) {
-        // The forms route needs a resolved :screen segment after the type (unlike
-        // instructions, which is just :screenType) — true whether we're switching type on
-        // an existing forms/:type/:screen route or picking a type for the first time from
-        // the bare /submission-hub/forms page.
-        if (this.$route.path.startsWith('/submission-hub/forms')) {
+      async onScreenChange(screenType) {
+        // Forms routes need the type's current screen name in the URL, so wait for the store.
+        if (this.isFormsRoute) {
           await this.screenStatusStore.load(import.meta.env.VITE_API_URL);
-          const activeName = this.screenStatusStore.activeScreenNameFor(screen);
+          const name = this.screenStatusStore.screenFor(screenType)?.name;
           this.$router.push(
-            activeName ? `/submission-hub/forms/${screen}/${activeName}` : '/submission-hub/forms',
+            name ? `/submission-hub/forms/${screenType}/${name}` : '/submission-hub/forms',
           );
           return;
         }
 
+        // Instructions routes: swap the :screenType segment, or append it if there isn't one.
         const segments = this.$route.path.split('/');
-        const screenIndex = segments.indexOf(this.$route.params.screenType);
-        if (screenIndex !== -1) {
-          segments[screenIndex] = screen;
+        const typeIndex = segments.indexOf(this.$route.params.screenType);
+        if (typeIndex !== -1) {
+          segments[typeIndex] = screenType;
           this.$router.push(segments.join('/'));
         } else {
-          this.$router.push(`${this.$route.path}/${screen}`);
+          this.$router.push(`${this.$route.path}/${screenType}`);
         }
       },
     },

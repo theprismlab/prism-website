@@ -44,7 +44,7 @@
       </template>
     </v-list>
     <div
-      v-if="screenSelected && screenStatusStore.windowStatusFor(screenType)?.status === 'OPEN'"
+      v-if="screenSelected && screenStatusStore.screenFor(screenType)?.status === 'OPEN'"
       class="submissions-nav-cta-container"
     >
       <v-btn
@@ -87,16 +87,14 @@
       screenType() {
         return this.$route.params.screenType;
       },
-      // Instructions have no :screen segment to resolve — only whether screenType itself is a
-      // real, known type matters here. screenStatusStore.isValidType is keyed by the API's own
-      // (SEQ-stripped) submission types, so this rejects a bogus/typo'd :screenType the same
-      // way FormsSubDrawer.vue rejects a bogus :screen (via screen-status-store's isValidScreen).
+      // Instructions routes have no :screen segment, so only the type is checked: it must be
+      // one the API knows about.
       screenSelected() {
         if (!this.screenType) return false;
-        return this.screenStatusStore.typeRouteStateFor(this.screenType).status !== 'invalid';
+        return this.screenStatusStore.typeRouteState(this.screenType).state !== 'invalid';
       },
       resolvedScreenName() {
-        return this.screenStatusStore.activeScreenNameFor(this.screenType);
+        return this.screenStatusStore.screenFor(this.screenType)?.name;
       },
       testAgentPdf() {
         return this.screenType

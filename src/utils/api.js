@@ -35,12 +35,6 @@ export async function postSubmission(apiURL, payload) {
   return res.data;
 }
 
-// Some screen/submission types come back from the API with a '_SEQ' suffix variant
-// (e.g. 'MTS_SEQ'). Everywhere we compare against a plain type ('MTS'), strip it first.
-export function stripSeqSuffix(type) {
-  return type?.endsWith('_SEQ') ? type.replace('_SEQ', '') : type;
-}
-
 export async function getCellLines(apiURL) {
   return authedGet(apiURL, 'cell-db/cell-lines');
 }
