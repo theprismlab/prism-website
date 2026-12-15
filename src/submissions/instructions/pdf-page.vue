@@ -3,9 +3,17 @@
     <page-section width="wide">
       <prism-page-title>Instructions — {{ screenType }}</prism-page-title>
       <iframe v-if="pdfUrl" :key="iframeKey" :src="pdfUrl" class="pdf-embed" />
-      <!-- A type the API knows but that has no PDF for this document yet. -->
-      <v-alert v-else type="info" variant="tonal" density="compact" class="mb-4">
-        Instructions for {{ screenType }} aren't available yet.
+      <!-- A type the API knows but that has no PDF for this document yet. Only once the API
+           has answered: if it failed, the router couldn't check the type, and the layout shows
+           the load error instead. -->
+      <v-alert
+        v-else-if="windowStore.loaded"
+        type="info"
+        variant="tonal"
+        density="compact"
+        class="mb-4"
+      >
+        Instructions for {{ screenType }} were not found.
       </v-alert>
     </page-section>
   </page>
@@ -13,6 +21,7 @@
 
 <script>
   import { loadPdfOutline, flattenOutline, PDF_PATHS } from './pdf-outline';
+  import { useSubmissionWindowStore } from '../submission-window-store.js';
 
   // Which PDF each :document shows for a screen type. `null` means there isn't one yet.
   const PDF_FOR_DOCUMENT = {
@@ -26,6 +35,9 @@
   // (checkScreenRoute), so there's no gate here.
   export default {
     name: 'InstructionsPdfPage',
+    setup() {
+      return { windowStore: useSubmissionWindowStore() };
+    },
     data() {
       return { pages: [] };
     },

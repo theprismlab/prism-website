@@ -8,28 +8,28 @@ layout ([src/layouts/submissions.vue](../layouts/submissions.vue)) and the API h
 
 ## Key terms
 
-| Term | Meaning | Example |
-|---|---|---|
-| **Screen type** | A kind of PRISM screen. Matches the keys in [src/utils/assays.js](../utils/assays.js). | `MTS`, `CPS`, `APS`, `EPS`, `AIR` |
-| **Screen name** | One specific run of a screen type. | `MTS035` |
-| **Current screen** | The screen name the API reports for a type. Forms can only be filled in for this one. | `MTS035` for `MTS` |
-| **Submission window** | The period a current screen accepts submissions. | |
-| **Submission window status** | Whether a screen can take submissions right now. Comes from the API, for each type's current screen only. Decides whether the form can be used. | `OPEN`, `CLOSE`, `MAX_CAPACITY` |
-| **Screen status** | Where a screen is in its lifecycle. Written in `schedule.js`, except `WINDOW_OPEN`, which comes from the submission window status. Shown in the schedule table. | `SCHEDULED`, `WINDOW_OPEN`, `IN_PROGRESS`, `DATA_DELIVERED` |
+| Term                         | Meaning                                                                                                                                                         | Example                                                     |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| **Screen type**              | A kind of PRISM screen. Matches the keys in [src/utils/assays.js](../utils/assays.js).                                                                          | `MTS`, `CPS`, `APS`, `EPS`, `AIR`                           |
+| **Screen name**              | One specific run of a screen type.                                                                                                                              | `MTS035`                                                    |
+| **Current screen**           | The screen name the API reports for a type. Forms can only be filled in for this one.                                                                           | `MTS035` for `MTS`                                          |
+| **Submission window**        | The period a current screen accepts submissions.                                                                                                                |                                                             |
+| **Submission window status** | Whether a screen can take submissions right now. Comes from the API, for each type's current screen only. Decides whether the form can be used.                 | `OPEN`, `CLOSE`, `MAX_CAPACITY`                             |
+| **Screen status**            | Where a screen is in its lifecycle. Written in `schedule.js`, except `WINDOW_OPEN`, which comes from the submission window status. Shown in the schedule table. | `SCHEDULED`, `WINDOW_OPEN`, `IN_PROGRESS`, `DATA_DELIVERED` |
 
 ## Pages
 
-| Route | Page | What it shows |
-|---|---|---|
-| `/submission-hub/overview` | [index.vue](index.vue) | Intro, screening schedule table, how-to-participate sidebar |
-| `/submission-hub/instructions` | [instructions/index.vue](instructions/index.vue) | Prompt to pick a screen type |
-| `/submission-hub/instructions/:screenType/test-agent` | [instructions/pdf-page.vue](instructions/pdf-page.vue) | The type's test agent instructions PDF |
-| `/submission-hub/instructions/:screenType/shipping` | [instructions/pdf-page.vue](instructions/pdf-page.vue) | The shipping instructions PDF (same for every type) |
-| `/submission-hub/instructions/not-found` | [instructions/index.vue](instructions/index.vue) | Same as the index, plus a "not a valid screen type" notice |
-| `/submission-hub/forms` | [forms/index.vue](forms/index.vue) | Prompt to pick a screen type |
-| `/submission-hub/forms/:screenType/:screenName` | [forms/screen-type.vue](forms/screen-type.vue) | The submission form for one screen |
-| `/submission-hub/forms/not-found` | [forms/index.vue](forms/index.vue) | Same as the index, plus a "not a valid screen type" or "not associated with" notice |
-| `/submission-hub/quote-and-po` | [quote-and-po.vue](quote-and-po.vue) | How to view and fund a quote in the Broad Quote Portal |
+| Route                                                 | Page                                                   | What it shows                                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `/submission-hub/overview`                            | [index.vue](index.vue)                                 | Intro, screening schedule table, how-to-participate sidebar                         |
+| `/submission-hub/instructions`                        | [instructions/index.vue](instructions/index.vue)       | Prompt to pick a screen type                                                        |
+| `/submission-hub/instructions/:screenType/test-agent` | [instructions/pdf-page.vue](instructions/pdf-page.vue) | The type's test agent instructions PDF                                              |
+| `/submission-hub/instructions/:screenType/shipping`   | [instructions/pdf-page.vue](instructions/pdf-page.vue) | The shipping instructions PDF (same for every type)                                 |
+| `/submission-hub/instructions/not-found`              | [instructions/index.vue](instructions/index.vue)       | Same as the index, plus a "not a valid screen type" notice                          |
+| `/submission-hub/forms`                               | [forms/index.vue](forms/index.vue)                     | Prompt to pick a screen type                                                        |
+| `/submission-hub/forms/:screenType/:screenName`       | [forms/screen-type.vue](forms/screen-type.vue)         | The submission form for one screen                                                  |
+| `/submission-hub/forms/not-found`                     | [forms/index.vue](forms/index.vue)                     | Same as the index, plus a "not a valid screen type" or "not associated with" notice |
+| `/submission-hub/quote-and-po`                        | [quote-and-po.vue](quote-and-po.vue)                   | How to view and fund a quote in the Broad Quote Portal                              |
 
 Redirects: `/submission-hub` goes to the overview, `/submission-hub/instructions/:screenType`
 goes to its `test-agent` page, and any `/submissions/...` path goes to the same path under
@@ -57,7 +57,8 @@ small screens) and **[ScreenSelector.vue](ScreenSelector.vue)** (the screen type
 `ScreenSelector` lists the types the API returns, in `SCREEN_ORDER`, with any unlisted types
 appended. The API is the only source of which types exist; `SCREEN_ORDER` is just a display
 preference. The list is empty while the store loads (the select shows a loading bar) and if the
-fetch failed (the select shows "Error: unable to load screens" beneath it). Picking a type:
+fetch failed (the select turns red; the layout shows the error, see [Load error](#load-error)).
+Picking a type:
 
 - on an instructions page, swaps the type in the URL and keeps the same page;
 - on a forms page, goes to `/submission-hub/forms/:type/:currentScreen`.
@@ -85,8 +86,9 @@ Every route with a `:screenType` runs `checkScreenRoute` in
    the dropdown open.
 
 If the API fails, nothing can be checked and the page is shown anyway: the instructions still
-work, and the form shows its load error. Pages behind the guard can therefore trust their params,
-and only the form has a gate of its own, for the submission window.
+work, and the form is hidden behind the load error (see [Load error](#load-error)). Pages behind
+the guard can therefore trust their params, and only the form has a gate of its own, for the
+submission window.
 
 ## Submission window status
 
@@ -116,51 +118,67 @@ reads them always says which status it means. Some types come back with a `_SEQ`
 `useSubmissionWindowStore()` (used as `windowStore` in components) holds that response and
 answers questions about it.
 
-| Member | Returns |
-|---|---|
-| `load(apiUrl)` | Fetches the window info once. Every caller gets the same request, so each component calls it on mount without causing extra requests. |
-| `types` | The current screen for each type, keyed by uppercase type. |
-| `loaded`, `error` | Whether the fetch finished, and the error message if it failed. |
-| `screenTypes` | Every type the API returned, in the API's order. Empty until loaded. |
-| `knowsType(screenType)` | Whether the API returned the type. `false` until loaded. Used by the router's `checkScreenRoute`. |
-| `currentScreenFor(screenType)` | The type's current screen `{ name, windowStatus, windowMessage }`, or `null`. |
-| `isWindowOpen(screenName, screenType)` | `true` when the screen is its type's current screen and its `windowStatus` is `OPEN`. The single rule for "open"; see below. |
-| `screenRouteState(screenName, screenType)` | For the form (`:screenType/:screenName`): is it the type's current screen, and is its window open? |
+| Member                                     | Returns                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `load(apiUrl)`                             | Fetches the window info once. Every caller gets the same request, so each component calls it on mount without causing extra requests. |
+| `types`                                    | The current screen for each type, keyed by uppercase type.                                                                            |
+| `loaded`, `error`                          | Whether the fetch finished, and the error message if it failed.                                                                       |
+| `screenTypes`                              | Every type the API returned, in the API's order. Empty until loaded.                                                                  |
+| `knowsType(screenType)`                    | Whether the API returned the type. `false` until loaded. Used by the router's `checkScreenRoute`.                                     |
+| `currentScreenFor(screenType)`             | The type's current screen `{ name, windowStatus, windowMessage }`, or `null`.                                                         |
+| `isWindowOpen(screenName, screenType)`     | `true` when the screen is its type's current screen and its `windowStatus` is `OPEN`. The single rule for "open"; see below.          |
+| `screenRouteState(screenName, screenType)` | For the form (`:screenType/:screenName`): is it the type's current screen, and is its window open?                                    |
 
 `screenRouteState` returns `{ state, message }`, where `state` is one of:
 
-| `state` | When | `message` |
-|---|---|---|
-| `'loading'` | The fetch hasn't finished. | `null` |
-| `'valid'` | The check passes. | `null` |
-| `'invalid'` | Closed window, or the fetch failed. | Text to show the user. For a closed window this is the API's own message. |
+| `state`     | When                       | `message`                                                               |
+| ----------- | -------------------------- | ----------------------------------------------------------------------- |
+| `'loading'` | The fetch hasn't finished. | `null`                                                                  |
+| `'failed'`  | The fetch failed.          | `null`; the layout shows the error.                                     |
+| `'valid'`   | The window is open.        | `null`                                                                  |
+| `'invalid'` | The window isn't open.     | The API's own `windowMessage`. The API is responsible for providing it. |
 
-A failed fetch isn't retried: `screenRouteState` then returns `'invalid'` with a message asking
-the user to refresh the page. It doesn't check the type or screen name; the router did that
-before the page rendered (see [Screen URLs](#screen-urls)).
+It doesn't check the type or screen name; the router did that before the page rendered (see
+[Screen URLs](#screen-urls)).
 
 ### Gating the form: [ScreenGate.vue](ScreenGate.vue)
 
 The form page wraps its content in `<screen-gate>`. It shows a spinner while the window info
-loads, an error alert when `screenRouteState` is `'invalid'`, and otherwise the form. The
-instructions pages have no gate: the router has already checked their type.
+loads, an error alert when `screenRouteState` is `'invalid'`, nothing when it's `'failed'`, and
+otherwise the form. The instructions pages have no gate: the router has already checked their
+type.
 
 ```vue
 <screen-gate :screen-type="screenType" :screen-name="screenName"> ... </screen-gate>
 ```
+
+### Load error
+
+A failed fetch isn't retried. The store sets `error` to a message asking the user to refresh, and
+the submissions layout ([src/layouts/submissions.vue](../layouts/submissions.vue)) shows it in an
+alert at the top of every submissions page. That is the only place the message appears; the
+pages and drawers just hide what they can't show:
+
+| Place                                  | While the API is down                                                                                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Form page                              | Title only. `ScreenGate` renders nothing for `'failed'`.                                                                                                  |
+| Forms steps drawer                     | Steps hidden.                                                                                                                                             |
+| Instructions pages                     | The PDF still renders (it's static). A type with no PDF shows nothing rather than "not found", because the router couldn't check whether the type exists. |
+| Screen type dropdown                   | Empty and red; its empty menu repeats the error.                                                                                                          |
+| Schedule table and "Start Form" button | No `WINDOW_OPEN` statuses, links or button, since `isWindowOpen` is `false` for everything.                                                               |
 
 ### Where "open" is decided
 
 Everything that depends on an open window goes through `isWindowOpen`, so the forms and the
 schedule table always agree.
 
-| Place | Rule |
-|---|---|
-| Form page | Shown only when `screenRouteState` is `'valid'`, which uses `isWindowOpen`. |
-| Forms steps drawer | Shown when `isWindowOpen` is `true` (and while the store loads, so it doesn't flash empty). |
-| Schedule table | A screen whose `isWindowOpen` is `true` links to its form, and its row's screen status shows `WINDOW_OPEN`. |
-| "Start Form" button | Shown when `isWindowOpen` is `true` for the type's current screen. |
-| Dropdown labels | Show each type's `windowStatus` (teal OPEN, orange MAX CAPACITY, red CLOSED). |
+| Place               | Rule                                                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Form page           | Shown only when `screenRouteState` is `'valid'`, which uses `isWindowOpen`.                                 |
+| Forms steps drawer  | Shown when `isWindowOpen` is `true` (and while the store loads, so it doesn't flash empty).                 |
+| Schedule table      | A screen whose `isWindowOpen` is `true` links to its form, and its row's screen status shows `WINDOW_OPEN`. |
+| "Start Form" button | Shown when `isWindowOpen` is `true` for the type's current screen.                                          |
+| Dropdown labels     | Show each type's `windowStatus` (teal OPEN, orange MAX CAPACITY, red CLOSED).                               |
 
 ## Screen status and the screening schedule
 
@@ -185,12 +203,12 @@ export const SCHEDULE = [
 - `submissionWindow`: shown exactly as written.
 - `screenStatus`: one of the stages below, in lifecycle order.
 
-| `screenStatus` | Chip | Set by |
-|---|---|---|
-| `SCHEDULED` | grey "Scheduled" | `schedule.js`: the window hasn't opened yet |
-| `WINDOW_OPEN` | teal "Window Open" | The submission window status. **Never write it in `schedule.js`.** |
-| `IN_PROGRESS` | yellow "In Progress" | `schedule.js`: the window has closed and the screen is running |
-| `DATA_DELIVERED` | blue "Data Delivered" | `schedule.js`: data has been delivered |
+| `screenStatus`   | Chip                  | Set by                                                             |
+| ---------------- | --------------------- | ------------------------------------------------------------------ |
+| `SCHEDULED`      | grey "Scheduled"      | `schedule.js`: the window hasn't opened yet                        |
+| `WINDOW_OPEN`    | teal "Window Open"    | The submission window status. **Never write it in `schedule.js`.** |
+| `IN_PROGRESS`    | yellow "In Progress"  | `schedule.js`: the window has closed and the screen is running     |
+| `DATA_DELIVERED` | blue "Data Delivered" | `schedule.js`: data has been delivered                             |
 
 While `isWindowOpen` is `true` for any screen in a row, the row shows `WINDOW_OPEN` in place of
 its written `screenStatus`, and each open screen's name links to its form. When the window
@@ -246,11 +264,11 @@ in `FORM_STEPS` in [store.js](store.js):
 Each step has a component in [forms/steps/](forms/steps/) (`CollaboratorStep.vue`, ...) for the
 inputs, and a schema file (`collaboratorSchema.js`, ...) with no Vue code. Every schema exports:
 
-| Function | Purpose |
-|---|---|
-| `getInitialData(screenType)` | The step's empty form data. |
+| Function                     | Purpose                                                  |
+| ---------------------------- | -------------------------------------------------------- |
+| `getInitialData(screenType)` | The step's empty form data.                              |
 | `validate(data, screenType)` | An object of field errors; empty when the step is valid. |
-| `getSummary(data)` | `[{ label, value }]` rows for the Review step. |
+| `getSummary(data)`           | `[{ label, value }]` rows for the Review step.           |
 
 [forms/steps/registry.js](forms/steps/registry.js) collects them into `STEP_REGISTRY`, keyed by
 step id. Shared validators (`required`, `validEmail`, ...) are in
@@ -306,11 +324,11 @@ All calls are in [src/utils/api.js](../utils/api.js) and take `import.meta.env.V
 their first argument. Each request first fetches a temporary API key and sends it as the
 `user_key` header.
 
-| Function | Endpoint | Used by |
-|---|---|---|
-| `getSubmissionScreenInfo` | `GET prism_screens/submission-screen-info` | Submission window store |
-| `getCollaboratorList` | `GET mts_institutions` | Institution step |
-| `postSubmission` | `POST mts_compound_submissions/createSubmission` | Review step |
+| Function                  | Endpoint                                         | Used by                 |
+| ------------------------- | ------------------------------------------------ | ----------------------- |
+| `getSubmissionScreenInfo` | `GET prism_screens/submission-screen-info`       | Submission window store |
+| `getCollaboratorList`     | `GET mts_institutions`                           | Institution step        |
+| `postSubmission`          | `POST mts_compound_submissions/createSubmission` | Review step             |
 
 ## Common tasks
 

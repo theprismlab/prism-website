@@ -66,9 +66,11 @@
       },
       // Show the steps only when the form itself would show: the URL's screen is the type's
       // current screen and its window is open (the same rule ScreenGate applies on the page).
-      // Also shown while the store loads, so the drawer doesn't flash empty.
+      // Also shown while the store loads, so the drawer doesn't flash empty, but not if the
+      // fetch failed, since the form is hidden then too.
       screenSelected() {
         if (!this.screenType || !this.screenName) return false;
+        if (this.windowStore.error) return false;
         if (!this.windowStore.loaded) return true;
         return this.windowStore.isWindowOpen(this.screenName, this.screenType);
       },

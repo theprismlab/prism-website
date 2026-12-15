@@ -4,8 +4,10 @@ import { getSubmissionScreenInfo } from '@/utils/api.js';
 const LOAD_ERROR =
   "We couldn't load screen information. Please refresh the page or try again later.";
 
-// Route-check results. `state` is 'loading' | 'valid' | 'invalid'; `message` explains 'invalid'.
+// Route-check results. `state` is 'loading' | 'failed' | 'valid' | 'invalid'; `message`
+// explains 'invalid'. 'failed' has no message: the submissions layout shows `error` itself.
 const LOADING = { state: 'loading', message: null };
+const FAILED = { state: 'failed', message: null };
 const VALID = { state: 'valid', message: null };
 const invalid = (message) => ({ state: 'invalid', message });
 
@@ -55,22 +57,23 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
       };
     },
     // For the form (:screenType/:screenName): can the screen take submissions? 'loading' until
-    // the fetch finishes, 'invalid' if it failed or the window isn't open (with the API's
-    // message). The router has already checked that the type exists and that the screen is
-    // its current screen (checkScreenRoute in src/router/index.js), so that's not repeated
+    // the fetch finishes, 'failed' if it failed, 'invalid' if the window isn't open. For a
+    // window that isn't open the message is the API's own; the API is responsible for
+    // providing one. The router has already checked that the type exists and that the screen
+    // is its current screen (checkScreenRoute in src/router/index.js), so that's not repeated
     // here.
     screenRouteState() {
       return (screenName, screenType) => {
-        if (this.error) return invalid(this.error);
+        if (this.error) return FAILED;
         if (!this.loaded) return LOADING;
         if (this.isWindowOpen(screenName, screenType)) return VALID;
-        return invalid(this.currentScreenFor(screenType)?.windowMessage ?? LOAD_ERROR);
+        return invalid(this.currentScreenFor(screenType).windowMessage);
       };
     },
   },
   actions: {
-    // Fetches once; every caller gets the same request. A failure isn't retried:
-    // screenRouteState reports LOAD_ERROR, which asks the user to refresh, and `loaded` stays
+    // Fetches once; every caller gets the same request. A failure isn't retried: `error` is
+    // set to LOAD_ERROR, which the submissions layout shows on every page, and `loaded` stays
     // false, so the router's type check lets the page through unchecked.
     load(apiUrl) {
       this.request ??= getSubmissionScreenInfo(apiUrl)

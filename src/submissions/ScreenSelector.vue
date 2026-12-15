@@ -5,9 +5,9 @@
     :items="screenTypes"
     :placeholder="selectedScreenType ? undefined : 'Select screen'"
     :loading="!windowStore.loaded && !windowStore.error"
-    :no-data-text="windowStore.error ? LOAD_ERROR : 'Loading screen types…'"
-    :error-messages="windowStore.error ? LOAD_ERROR : []"
-    hide-details="auto"
+    :error="!!windowStore.error"
+    :no-data-text="windowStore.error ?? 'Loading screen types…'"
+    hide-details
     @update:model-value="onScreenChange"
   >
     <template v-if="isFormsRoute" #item="{ item, props }">
@@ -45,9 +45,6 @@
   // order, and listed types it doesn't return are left out.
   const SCREEN_ORDER = ['MTS', 'CPS', 'APS', 'EPS', 'AIR'];
 
-  // Shown under the select, and in its empty menu, when the API failed.
-  const LOAD_ERROR = 'Error: unable to load screens';
-
   // How each submission window status is shown next to the screen name. Any other status is
   // shown as its raw value with underscores as spaces, in the default colour.
   const WINDOW_STATUS_DISPLAY = {
@@ -61,7 +58,6 @@
     setup() {
       return {
         windowStore: useSubmissionWindowStore(),
-        LOAD_ERROR,
       };
     },
     data() {
@@ -74,7 +70,8 @@
         return this.$route.path.startsWith('/submission-hub/forms');
       },
       // Empty until the store loads (the select shows a loading bar) and if the fetch failed
-      // (the select shows LOAD_ERROR beneath it).
+      // (the select turns red and its empty menu shows the store's error; the layout shows the
+      // full message).
       screenTypes() {
         const known = this.windowStore.screenTypes;
         return [
@@ -109,13 +106,23 @@
         return this.$route.params.screenType ?? null;
       },
     },
+    watch: {
+      // Open the menu whenever the URL has no screen type: on first render of the index and
+      // not-found pages, and when the router redirects to not-found while the drawer stays
+      // mounted.
+      '$route.params.screenType': {
+        immediate: true,
+        handler(screenType) {
+          if (!screenType) {
+            this.$nextTick(() => {
+              this.menuOpen = true;
+            });
+          }
+        },
+      },
+    },
     mounted() {
       this.windowStore.load(import.meta.env.VITE_API_URL);
-      if (!this.$route.params.screenType) {
-        this.$nextTick(() => {
-          this.menuOpen = true;
-        });
-      }
     },
     methods: {
       async onScreenChange(screenType) {

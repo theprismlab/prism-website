@@ -11,16 +11,18 @@
   <div v-else-if="screenState.state === 'loading'" class="d-flex justify-center pa-8">
     <v-progress-circular indeterminate color="primary" />
   </div>
-  <slot v-else />
+  <!-- 'failed': nothing; the submissions layout shows the load error. -->
+  <slot v-else-if="screenState.state === 'valid'" />
 </template>
 
 <script>
   import { useSubmissionWindowStore } from './submission-window-store.js';
 
   // Wraps the form page: a spinner while the submission window info loads, an error alert when
-  // the screen can't take submissions (window not open, or the info failed to load), and
-  // otherwise the form. The type and screen name have already been checked by the router
-  // (checkScreenRoute), so an unknown type or wrong screen name never gets this far.
+  // the window isn't open (with the API's message), nothing if the info failed to load (the
+  // layout reports that), and otherwise the form. The type and screen name have already been
+  // checked by the router (checkScreenRoute), so an unknown type or wrong screen name never
+  // gets this far.
   export default {
     name: 'ScreenGate',
     props: {

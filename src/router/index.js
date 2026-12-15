@@ -34,7 +34,9 @@ function upperCaseScreenParams(to) {
   for (const key of ['screenType', 'screenName']) {
     const value = to.params[key];
     if (typeof value !== 'string' || value === value.toUpperCase()) continue;
-    const index = segments.indexOf(value);
+    // Search after '/submission-hub/<section>/' so a type that happens to be spelled like a
+    // section name can't match the wrong segment.
+    const index = segments.indexOf(value, 3);
     if (index === -1) continue;
     segments[index] = value.toUpperCase();
     changed = true;
