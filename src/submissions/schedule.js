@@ -29,9 +29,9 @@ export const SCHEDULE = [
     submissionWindow: 'June',
     screenStatus: 'SCHEDULED',
   },
-  // {
-  //   screens: [{ screenType: 'EPS', screenName: 'EPS009 (PR1000)' }],
-  //   submissionWindow: 'November 2–13',
-  //   screenStatus: 'IN_PROGRESS',
-  // },
+  {
+    screens: [{ screenType: 'EPS', screenName: 'EPS009 (PR1000)' }],
+    submissionWindow: 'Closed',
+    screenStatus: 'IN_PROGRESS',
+  },
 ];

@@ -2,16 +2,11 @@
   <v-system-bar :height="bannerHeight" color="transparent">
     <prism-top-banner ref="bannerContent" variant="primary" @dismiss="$emit('dismiss')">
       <p class="prism-text-title-large py-2 banner-content">
-        <span class="mr-3">
-          PRISM is accepting DMSO-soluble single agents for our standard 5-day assay from Monday,
-          January 11 - Friday, January 22, 2027.
-        </span>
-
-        <a href="/contact-us" rel="noopener noreferrer">
-          Contact us to learn more<v-icon
-            color="white"
-            size="1rem"
-            style="opacity: 0.95; margin-left: 2px"
+        PRISM is accepting DMSO-soluble single agents for our standard 5-day assay from Monday,
+        January 11 - Friday, January 22, 2027. To learn more visit our
+        <a href="/submission-hub" rel="noopener noreferrer">
+          submission hub
+          <v-icon color="white" size="1.2rem" style="opacity: 0.95; margin-left: 1px"
             >mdi-arrow-right</v-icon
           >
         </a>
@@ -74,9 +69,10 @@
     text-align: left;
   }
   a {
-    letter-spacing: 0.5px !important;
-    font-size: 0.8em !important;
-    color: white !important;
+    /* letter-spacing: 0.5px !important;
+    font-size: 0.8em !important; */
+    font-weight: 600 !important;
+    color: #ffffff !important;
     opacity: 0.95;
   }
   a:hover {
