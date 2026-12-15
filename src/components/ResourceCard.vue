@@ -2,12 +2,13 @@
   <component
     :is="cardLink ? 'a' : 'div'"
     class="resource-card"
+    :class="{ 'resource-card--link': cardLink }"
     :href="cardLink ? href : undefined"
     :target="cardLink ? '_blank' : undefined"
     :rel="cardLink ? 'noopener noreferrer' : undefined"
     :style="{ '--accent-color': color }"
   >
-    <span class="resource-card__accent" />
+    <span v-if="stripe" class="resource-card__accent" />
     <div class="resource-card__body">
       <div v-if="eyebrow" class="resource-card__eyebrow">
         <v-icon v-if="eyebrowIcon" class="resource-card__eyebrow-icon" size="14">{{
@@ -33,6 +34,8 @@
     props: {
       // Accent color used for the left stripe, eyebrow, and links.
       color: { type: String, default: '#277ffd' },
+      // Shows the accent stripe along the left edge.
+      stripe: { type: Boolean, default: true },
       eyebrow: { type: String, default: '' },
       // mdi icon name, e.g. "mdi-play-circle-outline"
       eyebrowIcon: { type: String, default: '' },
@@ -44,31 +47,31 @@
 </script>
 
 <style scoped>
+  /* Outline, radius and hover fill match the FAQ cards in pages/faq.vue. */
   .resource-card {
     position: relative;
     display: flex;
     align-items: stretch;
-    background: #fff;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: 10px;
+    background-color: transparent;
+    border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+    border-radius: 8px;
     overflow: hidden;
     padding: 1.1rem 1.75rem 1.1rem 2rem;
-    box-shadow:
-      0 1px 2px rgba(20, 30, 60, 0.06),
-      0 3px 8px rgba(20, 30, 60, 0.07);
     transition:
       border-color 180ms ease,
-      box-shadow 180ms ease;
-    border-color: color-mix(in srgb, var(--accent-color, #277ffd) 10%, transparent);
+      background-color 180ms ease;
     text-decoration: none;
     color: inherit;
   }
 
-  .resource-card:hover {
-    border-color: color-mix(in srgb, var(--accent-color, #277ffd) 40%, transparent);
-    box-shadow:
-      0 2px 4px rgba(20, 30, 60, 0.07),
-      0 10px 24px rgba(20, 30, 60, 0.11);
+  .resource-card--link:hover {
+    border-color: rgba(var(--v-theme-on-surface), 0.38);
+    background-color: rgba(var(--v-theme-on-surface), 0.03);
+  }
+
+  .resource-card--link:focus-visible {
+    outline: 2px solid var(--accent-color, #277ffd);
+    outline-offset: 3px;
   }
 
   .resource-card__accent {
