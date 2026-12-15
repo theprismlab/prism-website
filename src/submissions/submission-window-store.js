@@ -53,7 +53,9 @@ export const useSubmissionWindowStore = defineStore('submissionWindow', {
         if (this.error) return invalid(this.error);
         if (!this.loaded) return LOADING;
         if (this.currentScreenFor(screenType)) return VALID;
-        return invalid(`'${screenType}' is not a valid screen type. Please select one from the menu`);
+        return invalid(
+          `'${screenType}' is not a valid screen type. Please select one from the menu`,
+        );
       };
     },
     // For routes with :screenType and :screenName (forms): is it the type's current screen, and

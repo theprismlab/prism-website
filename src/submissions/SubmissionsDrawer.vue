@@ -116,7 +116,9 @@
 <style scoped>
   .v-list-item--nav {
     border-radius: 40px !important;
-    transition: background-color var(--prism-transition-fast), color var(--prism-transition-fast);
+    transition:
+      background-color var(--prism-transition-fast),
+      color var(--prism-transition-fast);
   }
   .v-list-item--nav:hover {
     background-color: var(--prism-color-primary-lighter);

@@ -69,8 +69,7 @@
       screenSelected() {
         if (!this.screenType || !this.screenName) return false;
         return (
-          this.windowStore.screenRouteState(this.screenName, this.screenType).state !==
-          'invalid'
+          this.windowStore.screenRouteState(this.screenName, this.screenType).state !== 'invalid'
         );
       },
     },
