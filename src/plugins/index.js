@@ -11,8 +11,9 @@ import router from '@/router'
 
 
 export function registerPlugins (app) {
+  // Pinia before the router: the router's guards use a store.
   app
     .use(vuetify)
-    .use(router)
     .use(pinia)
+    .use(router)
 }

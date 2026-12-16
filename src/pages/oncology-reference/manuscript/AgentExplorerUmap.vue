@@ -1,17 +1,16 @@
 <template>
   <div class="agent-umap">
     <div class="agent-umap__header">
-      <span class="agent-umap__title">{{ title ?? config.title }}</span>
-      <span class="agent-umap__count">
-        <strong>{{ points.length }}</strong> plotted
-        <template v-if="unplottedCount"> · {{ unplottedCount }} without coordinates</template>
-        <template v-if="highlighted">
-          · <strong>{{ highlightedPointCount }}</strong> match search</template
-        >
-      </span>
+      <v-checkbox
+        v-model="showAgentLabels"
+        label="Show agent labels"
+        density="compact"
+        hide-details
+        class="agent-umap__toggle"
+      />
       <v-checkbox
         v-model="showGenes"
-        label="Show genes"
+        label="Show CRISPR genes"
         density="compact"
         hide-details
         class="agent-umap__toggle"
@@ -22,6 +21,7 @@
         size="small"
         color="primary"
         prepend-icon="mdi-magnify-minus-outline"
+        class="agent-umap__reset"
         @click="$refs.plot.resetZoom()"
       >
         Reset zoom
@@ -33,8 +33,9 @@
       :data="points"
       :layers="layers"
       :axis="axis"
+      :margin="margin"
+      border
       :point-key="pointKey"
-      :highlight="highlightPredicate"
       :point-label="pointLabel"
       :selected="selectedPredicate"
       :hover-target="hoveredPredicate"
@@ -53,19 +54,22 @@
   import { fieldLabel } from './fields.js';
   import { AGENT_EXPLORER } from './agentExplorer.js';
 
-  function splitList(value) {
-    return (value || '')
-      .split(';')
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }
+  // The axes draw no ticks or titles (see the style block), so every margin
+  // only needs to hold the plot's border
+  const MARGIN = { top: 1, right: 1, bottom: 1, left: 1 };
 
   /**
    * The test agent UMAP: a scatter of agents (filled, coloured by target pathway)
-   * with CRISPR genes overlaid as outlined circles. Owns the header, the
-   * adaptation of agents and genes into points, and the layer and highlight
-   * config for the ScatterPlot wrapper. Copy and colors come from `config`, the
-   * `umap` section of agentExplorer.js by default.
+   * with CRISPR genes overlaid as outlined circles. Owns the header (the "Show
+   * agent labels" and "Show CRISPR genes" toggles and "Reset zoom"), the
+   * adaptation of agents and genes into points, and the layer config for the
+   * ScatterPlot wrapper. Copy and colors come from `config`, the `umap` section
+   * of agentExplorer.js by default. The library draws the legends and its "Drag
+   * to zoom…" hint below the plot.
+   *
+   * The axes carry no titles, ticks or tick labels, since UMAP coordinates mean
+   * nothing by themselves; the grid stays, inside a light border on all four
+   * sides. Tooltips leave the coordinates out for the same reason.
    *
    * `agents` is the full list (used to fix the colour domain so filtering never
    * recolours a pathway); `rows` is the subset to plot, typically the filtered
@@ -73,9 +77,6 @@
    * `genes` are `{ n, x, y, label, showLabel }` CRISPR gene points from the
    * UMAP CSV. Agents and genes flagged show_label get their LabelName drawn
    * beside the point.
-   * `highlighted`, when not null, is the subset of rows to emphasise (e.g. search
-   * hits); every other agent is drawn grey, as is every gene that none of the
-   * highlighted agents target.
    *
    * `selected` is the CompoundName of the selected agent (or null), used with
    * v-model:selected. Clicking an agent selects it, clicking empty plot space
@@ -94,15 +95,12 @@
       agents: { type: Array, required: true },
       rows: { type: Array, required: true },
       genes: { type: Array, default: () => [] },
-      highlighted: { type: Array, default: null },
       // CompoundName of the selected agent, or null (v-model:selected)
       selected: { type: String, default: null },
       // CompoundName of an agent hovered elsewhere, e.g. its table row, or null
       hovered: { type: String, default: null },
       // Copy, color column and gene layer; see the `umap` section of agentExplorer.js
       config: { type: Object, default: () => AGENT_EXPLORER.umap },
-      // Overrides the config's title
-      title: { type: String, default: null },
       height: { type: Number, default: 460 },
       // 'small', 'medium' or 'large' (see chartText.js), or a number of pixels
       fontSize: { type: [String, Number], default: 'medium' },
@@ -112,7 +110,12 @@
       return {
         // Mirrors the plot's zoom state so the "Reset zoom" button can react
         zoomed: false,
+        // Whether the CRISPR gene layer is drawn (the header checkbox)
         showGenes: true,
+        // Whether agents flagged show_label in the UMAP CSV draw their label
+        // (the header checkbox). The selected agent is labelled either way.
+        showAgentLabels: true,
+        margin: MARGIN,
         pointKey: (d) => d.id,
       };
     },
@@ -125,7 +128,7 @@
             x: row.umap.x,
             y: row.umap.y,
             pathway: row[this.config.colorField] || '(blank)',
-            label: row.umap.showLabel ? row.umap.label : null,
+            label: this.showAgentLabels && row.umap.showLabel ? row.umap.label : null,
             labelName: row.umap.label,
             agent: row,
           }));
@@ -141,9 +144,6 @@
           gene: gene.n,
         }));
       },
-      unplottedCount() {
-        return this.rows.length - this.points.length;
-      },
       // Pathway colors from all agents (not just the plotted rows), so filtering
       // never recolors a pathway. The same mapping colors the pathway bar chart.
       pathwayColors() {
@@ -151,8 +151,8 @@
       },
       axis() {
         return {
-          x: { field: 'x', title: this.config.axisTitles.x },
-          y: { field: 'y', title: this.config.axisTitles.y },
+          x: { field: 'x' },
+          y: { field: 'y' },
           color: {
             field: 'pathway',
             title: fieldLabel(this.config.colorField),
@@ -163,13 +163,17 @@
         };
       },
       // The agents layer draws `points` (the plot's `data`); the genes layer
-      // carries its own records
+      // carries its own records. The library's tooltip rows start with the x and
+      // y values, which are dropped: the coordinates are not shown anywhere.
       layers() {
         return [
           {
             id: 'agents',
             mark: 'filled',
-            tooltip: (d, rows) => [[fieldLabel('FormattedName'), d.agent.FormattedName], ...rows],
+            tooltip: (d, rows) => [
+              [fieldLabel('FormattedName'), d.agent.FormattedName],
+              ...rows.slice(2),
+            ],
           },
           {
             id: 'genes',
@@ -177,25 +181,9 @@
             mark: 'outline',
             color: this.config.genes.color,
             data: this.genePoints,
-            tooltip: (d, rows) => [['Gene', d.gene], ...rows],
+            tooltip: (d, rows) => [['Gene', d.gene], ...rows.slice(2)],
           },
         ];
-      },
-      // Ids to keep coloured per layer, or null when nothing is highlighted.
-      // Genes stay coloured when a highlighted agent targets them.
-      highlightedKeys() {
-        if (!this.highlighted) return null;
-        const agents = new Set();
-        const genes = new Set();
-        for (const row of this.highlighted) {
-          agents.add(row.CompoundName);
-          for (const gene of splitList(row.GeneSymbolOfTargets)) genes.add(gene);
-        }
-        return { agents, genes };
-      },
-      highlightPredicate() {
-        const keys = this.highlightedKeys;
-        return keys ? (d, layer) => keys[layer].has(d.id) : null;
       },
       // LabelName from the UMAP CSV for points flagged show_label, and always
       // for the selected agent
@@ -211,10 +199,6 @@
       hoveredPredicate() {
         const hovered = this.hovered;
         return hovered ? (d, layer) => layer === 'agents' && d.id === hovered : null;
-      },
-      highlightedPointCount() {
-        const keys = this.highlightedKeys;
-        return keys ? this.points.filter((p) => keys.agents.has(p.id)).length : 0;
       },
     },
     methods: {
@@ -233,38 +217,45 @@
 
   .agent-umap__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 0 12px;
     min-height: 36px;
     margin-bottom: 4px;
   }
 
+  /* The toggles sit at the left, the first in line with the plot's edge (the
+     checkbox has 8px of space of its own); "Reset zoom" sits at the right */
+  .agent-umap__toggle:first-child {
+    margin-left: -8px;
+  }
+
+  .agent-umap__reset {
+    margin-left: auto;
+  }
+
   .agent-umap__toggle {
     flex: 0 0 auto;
-    margin-left: auto;
   }
 
   .agent-umap__toggle :deep(.v-label) {
     font-size: 0.8125rem;
   }
 
-  .agent-umap__title {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: rgba(0, 0, 0, 0.82);
-  }
-
-  .agent-umap__count {
-    font-size: 0.8125rem;
-    color: rgba(0, 0, 0, 0.6);
-  }
-
-  .agent-umap__count strong {
-    color: rgba(0, 0, 0, 0.87);
-    font-weight: 600;
-  }
-
   .agent-umap__plot {
     width: 100%;
+  }
+
+  /* No ticks or tick labels: the library has no option for it on a scatter
+     plot, so its two axis groups are hidden. The grid and frame are separate
+     elements and stay; the frame is the plot's border (see `border`). Axis
+     titles are simply not configured. */
+  .agent-umap__plot :deep(.scatter-plot__axis) {
+    display: none;
+  }
+
+  /* A light border, in place of the library's darker axis lines */
+  .agent-umap__plot :deep(.scatter-plot__frame) {
+    stroke: rgba(0, 0, 0, 0.12);
   }
 </style>

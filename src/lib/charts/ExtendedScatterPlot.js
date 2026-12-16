@@ -1,8 +1,16 @@
 import * as d3 from 'd3';
-import { ScatterPlot } from '@/lib/charts/prism-charts.js';
+import { ScatterPlot, measureText } from '@/lib/charts/prism-charts.js';
+import { placeLabels } from '@/lib/charts/labelLayout.js';
 
-// Gap in pixels between a point's edge and its label
-const LABEL_GAP = 3;
+// Label text sizes as a fraction of the plot's font size, their weights, and
+// the line height as a fraction of the text size. The first four mirror the
+// `.scatter-plot__label` rules in ScatterPlot.vue and are only used to measure
+// the labels for the layout; keep the two in step.
+const LABEL_EM = 0.85;
+const LABEL_WEIGHT = 400;
+const SELECTED_LABEL_EM = 1.05;
+const SELECTED_LABEL_WEIGHT = 700;
+const LABEL_LINE = 1.15;
 // Opacity of labels on points outside the current highlight
 const MUTED_LABEL_OPACITY = 0.2;
 // Gap in pixels between a selected point's edge and its selection ring
@@ -25,7 +33,14 @@ const CLICK_TOLERANCE = 4;
  *
  * Extra options:
  *   label         `(record, layerId) => string | null`. A non-empty value is
- *                 drawn to the right of the point; null or '' draws nothing.
+ *                 drawn beside the point; null or '' draws nothing. Labels
+ *                 are laid out so they never overlap each other or another
+ *                 labelled point (see labelLayout.js): right of the point
+ *                 when that is clear, else left, above, below, or nudged away
+ *                 with a connector line (class `scatter-plot__label-line`).
+ *                 One with no clear spot is not drawn until zooming makes
+ *                 room; a selected point's label is always drawn. Labels of
+ *                 earlier layers get the better spots.
  *   selected      `(record, layerId) => boolean` or null. Matching points get a
  *                 ring and a bold, larger label (class
  *                 `scatter-plot__label--selected`); while anything is
@@ -56,13 +71,17 @@ const CLICK_TOLERANCE = 4;
  *
  * This hooks the library's `_drawPoints`, `_buildDelaunay` and `_setHovered`
  * and reads its `svg`, `root`, `plot`, `scales`, `layers`, `layerGroups`,
- * `nodes`, `hovered`, `tooltip.div`, `innerSize`, `brushing`, `panning`, `highlight`,
+ * `nodes`, `hovered`, `tooltip.div`, `innerSize`, `fontSize`, `container`, `brushing`,
+ * `panning`, `highlight`,
  * `_px/_py/_pr`, `_pcolor` and `_keys` internals; recheck them when prism-charts.js is
  * updated.
  */
 export class ExtendedScatterPlot extends ScatterPlot {
   constructor(container, options = {}) {
     super(container, options);
+    // Label widths measured before the page's fonts loaded are off; measure
+    // them again from the next redraw on
+    document.fonts?.ready.then(() => (this._labelWidths = null));
     // A press and release within CLICK_TOLERANCE px is a click. The svg's own
     // `click` is not used: d3-brush swallows it after any movement at all, so
     // a slightly shaky click did nothing. Capture-phase native listeners run
@@ -268,21 +287,61 @@ export class ExtendedScatterPlot extends ScatterPlot {
     return items;
   }
 
+  /** Width in pixels of a label's text, cached since it is asked on every redraw. */
+  _labelWidth(text, fontSize, weight) {
+    this._labelWidths ??= new Map();
+    const key = `${weight}|${fontSize}|${text}`;
+    if (!this._labelWidths.has(key)) {
+      this._labelWidths.set(key, measureText(text, fontSize, this.container, weight));
+    }
+    return this._labelWidths.get(key);
+  }
+
+  /**
+   * Where each label goes: a Map from an item's id to `{ x, y, anchor,
+   * connector }`, without the labels that found no clear spot (see
+   * labelLayout.js). Runs on every redraw, as the points move with the zoom.
+   */
+  _layoutLabels(items, labelOf) {
+    const [width, height] = this.innerSize;
+    const boxes = items.map((item) => {
+      const selected = this._isSelected(item.d, item.layer);
+      const fontSize = this.fontSize * (selected ? SELECTED_LABEL_EM : LABEL_EM);
+      const weight = selected ? SELECTED_LABEL_WEIGHT : LABEL_WEIGHT;
+      return {
+        key: item.id,
+        cx: this._px(item.d),
+        cy: this._py(item.d),
+        r: this._pr(item.d),
+        w: this._labelWidth(labelOf(item.d, item.layer.id), fontSize, weight),
+        h: fontSize * LABEL_LINE,
+        pinned: selected,
+      };
+    });
+    return placeLabels(boxes, { width, height });
+  }
+
   _drawLabels(transition) {
+    // Connector lines sit under the label text
+    this.labelLinesG ??= this._overlayGroup('scatter-plot__label-lines');
     this.labelsG ??= this._overlayGroup('scatter-plot__labels');
 
     const labelOf = this.options.label;
-    const items = labelOf ? this._collect((d, layer) => labelOf(d, layer.id)) : [];
+    const candidates = labelOf ? this._collect((d, layer) => labelOf(d, layer.id)) : [];
+    const placed = this._layoutLabels(candidates, labelOf);
+    const items = candidates.filter((item) => placed.has(item.id));
 
     const { highlight } = this;
-    const x = (item) => this._px(item.d) + this._pr(item.d) + LABEL_GAP;
-    const y = (item) => this._py(item.d);
+    const x = (item) => placed.get(item.id).x;
+    const y = (item) => placed.get(item.id).y;
+    const anchor = (item) => placed.get(item.id).anchor;
     const highlightOpacity = (item) =>
       !highlight.active || highlight.includes(item.d, this._keys(item.d, item.layer))
         ? 1
         : MUTED_LABEL_OPACITY;
     const opacity = (item) => highlightOpacity(item) * this._selectionOpacity(item.d, item.layer);
     const isSelected = (item) => this._isSelected(item.d, item.layer);
+    const withT = (selection) => (transition ? selection.transition(transition) : selection);
 
     const labels = this.labelsG
       .selectAll('text')
@@ -297,8 +356,24 @@ export class ExtendedScatterPlot extends ScatterPlot {
       )
       .text((item) => labelOf(item.d, item.layer.id))
       .classed('scatter-plot__label--selected', isSelected)
+      .attr('text-anchor', anchor)
       .attr('opacity', opacity);
-    (transition ? labels.transition(transition) : labels).attr('x', x).attr('y', y);
+    withT(labels).attr('x', x).attr('y', y);
+
+    // A label nudged away from its point gets a line back to it
+    const connector = (item) => placed.get(item.id).connector;
+    const ends = (selection) =>
+      selection
+        .attr('x1', (item) => connector(item).x1)
+        .attr('y1', (item) => connector(item).y1)
+        .attr('x2', (item) => connector(item).x2)
+        .attr('y2', (item) => connector(item).y2);
+    const lines = this.labelLinesG
+      .selectAll('line')
+      .data(items.filter(connector), (item) => item.id)
+      .join((enter) => ends(enter.append('line').attr('class', 'scatter-plot__label-line')))
+      .attr('opacity', opacity);
+    ends(withT(lines));
 
     // Raise unfaded labels so faded ones never cover them, and the selected
     // label above everything

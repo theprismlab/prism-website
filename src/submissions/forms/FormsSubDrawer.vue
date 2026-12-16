@@ -29,7 +29,7 @@
     </div>
     <div v-if="screenType" class="submissions-nav-cta-container">
       <v-btn
-        :to="`/submissions/instructions/${screenType}`"
+        :to="`/submission-hub/instructions/${screenType}`"
         variant="outlined"
         color="primary-base"
         block
@@ -46,45 +46,37 @@
   import SubDrawer from '../SubDrawer.vue';
   import ScreenSelector from '../ScreenSelector.vue';
   import { FORM_STEPS, useFormProgressStore } from '../store.js';
-  import { useScreenStatusStore } from '../screen-status-store.js';
+  import { useSubmissionWindowStore } from '../submission-window-store.js';
 
   export default {
     name: 'FormsSubDrawer',
     components: { SubDrawer, ScreenSelector },
     setup() {
-      return { formStore: useFormProgressStore(), screenStatusStore: useScreenStatusStore() };
+      return { formStore: useFormProgressStore(), windowStore: useSubmissionWindowStore() };
     },
     data() {
       return { steps: FORM_STEPS };
-    },
-    watch: {
-      '$route.params.screenType': {
-        immediate: true,
-        handler(screen) {
-          this.formStore.setLastScreenType(screen);
-        },
-      },
     },
     computed: {
       screenType() {
         return this.$route.params.screenType;
       },
       screenName() {
-        return this.$route.params.screen;
+        return this.$route.params.screenName;
       },
-      // Steps only mean something once a genuinely valid, currently-open screen is resolved
-      // (same check screen-type.vue gates the form itself on) — not merely because :screenType
-      // and :screen segments exist in the URL, which a stale/bogus deep link would still have.
+      // Show the steps only when the form itself would show: the URL's screen is the type's
+      // current screen and its window is open (the same rule ScreenGate applies on the page).
+      // Also shown while the store loads, so the drawer doesn't flash empty, but not if the
+      // fetch failed, since the form is hidden then too.
       screenSelected() {
         if (!this.screenType || !this.screenName) return false;
-        return (
-          this.screenStatusStore.screenRouteStateFor(this.screenName, this.screenType).status !==
-          'invalid'
-        );
+        if (this.windowStore.error) return false;
+        if (!this.windowStore.loaded) return true;
+        return this.windowStore.isWindowOpen(this.screenName, this.screenType);
       },
     },
     mounted() {
-      this.screenStatusStore.load(import.meta.env.VITE_API_URL);
+      this.windowStore.load(import.meta.env.VITE_API_URL);
     },
     methods: {
       stepStatus(i) {

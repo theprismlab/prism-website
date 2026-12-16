@@ -2,8 +2,8 @@ import * as d3 from 'd3';
 import { FIELDS } from './fields.js';
 
 const dataPath = import.meta.env.BASE_URL + 'data/';
-const umapFile = '20261104_OncRef_UMAP_coordinates.csv';
-const csvFile = 'OncRefManuscript_Test_Agents.csv';
+const umapFile = 'OncRef/20261104_OncRef_UMAP_coordinates.csv';
+const csvFile = 'OncRef/OncRefManuscript_Test_Agents.csv';
 
 // UMAP CSV rows with this CompoundName are CRISPR gene points, not test agents
 const GENE_COMPOUND_NAME = 'NA';
