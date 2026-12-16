@@ -123,20 +123,20 @@ const routes = [
       breadcrumbs: () => [{ title: 'Publications', to: '/publications' }, { title: 'White Paper' }],
     },
   },
-  // {
-  //   path: '/oncology-reference',
-  //   component: () => import('@/pages/oncology-reference/manuscript.vue'),
-  // },
+  {
+    path: '/oncology-reference',
+    component: () => import('@/pages/oncology-reference/manuscript.vue'),
+  },
 
   {
     path: '/oncology-reference/nominations',
     component: () => import('@/pages/oncology-reference/nominations.vue'),
-    // meta: {
-    //   breadcrumbs: () => [
-    //     { title: 'Oncology Reference', to: '/oncology-reference' },
-    //     { title: 'Nominations' },
-    //   ],
-    // },
+    meta: {
+      breadcrumbs: () => [
+        { title: 'Oncology Reference', to: '/oncology-reference' },
+        { title: 'Nominations' },
+      ],
+    },
   },
 
   // ─── Submissions layout ───────────────────────────────────────────────────
